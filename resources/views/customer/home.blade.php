@@ -140,13 +140,16 @@
 
 {{-- ============ MEREK & REKANAN ============ --}}
 @if($partners->isNotEmpty())
-    <section class="container-x pt-24" aria-labelledby="brand-title" x-data="{ all: false, scroll(d) { $refs.track.scrollBy({ left: d * $refs.track.clientWidth * 0.8, behavior: 'smooth' }) } }">
+    <section class="container-x pt-24" aria-labelledby="brand-title" x-data="{ all: false, canScroll: false, atStart: true, atEnd: false,
+            scroll(d) { $refs.track.scrollBy({ left: d * $refs.track.clientWidth * 0.8, behavior: 'smooth' }) },
+            measure() { const t = $refs.track; this.canScroll = t.scrollWidth > t.clientWidth + 4; this.atStart = t.scrollLeft <= 2; this.atEnd = t.scrollLeft + t.clientWidth >= t.scrollWidth - 2; } }"
+             x-init="$nextTick(() => measure())" @resize.window.debounce.150ms="measure()">
         <div class="text-center" data-reveal>
             <p class="eyebrow">Merek & rekanan</p>
             <h2 id="brand-title" class="heading mt-3 text-3xl leading-[1.15] sm:text-[2.25rem]">Merek yang kami hadirkan.</h2>
         </div>
 
-        <div x-ref="track" class="mt-10 grid grid-cols-2 gap-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid-flow-col sm:grid-cols-none sm:grid-rows-2 sm:auto-cols-[calc(33.333%-9.5px)] sm:justify-center sm:gap-3.5 sm:overflow-x-auto sm:scroll-smooth sm:pb-1 lg:auto-cols-[calc(16.666%-11.7px)]" data-reveal style="--d: 100ms">
+        <div x-ref="track" @scroll.passive="measure()" class="mt-10 grid grid-cols-2 gap-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid-flow-col sm:grid-cols-none sm:grid-rows-2 sm:auto-cols-[calc(33.333%-9.5px)] sm:justify-center sm:gap-3.5 sm:overflow-x-auto sm:scroll-smooth sm:pb-1 lg:auto-cols-[calc(16.666%-11.7px)]" data-reveal style="--d: 100ms">
             @foreach($partners as $p)
                 @php
                     $logo = '<img src="' . e(media_url($p->logo)) . '" alt="' . e($p->name) . '" loading="lazy" class="max-h-14 max-w-[75%] object-contain opacity-70 grayscale transition group-hover:opacity-100 group-hover:grayscale-0 sm:max-h-16">';
@@ -166,11 +169,11 @@
         @endif
 
         @if($partners->count() > 6)
-            <div class="mt-6 hidden justify-center gap-3 sm:flex">
-                <button type="button" @click="scroll(-1)" class="flex h-10 w-10 items-center justify-center rounded-full border border-stone-200 bg-white hover:border-copper-500" aria-label="Sebelumnya">
+            <div x-show="canScroll" x-cloak class="mt-6 hidden justify-center gap-3 sm:flex">
+                <button type="button" @click="scroll(-1)" :disabled="atStart" class="flex h-10 w-10 disabled:cursor-not-allowed disabled:opacity-40 items-center justify-center rounded-full border border-stone-200 bg-white hover:border-copper-500" aria-label="Sebelumnya">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
                 </button>
-                <button type="button" @click="scroll(1)" class="flex h-10 w-10 items-center justify-center rounded-full border border-stone-200 bg-white hover:border-copper-500" aria-label="Berikutnya">
+                <button type="button" @click="scroll(1)" :disabled="atEnd" class="flex h-10 w-10 disabled:cursor-not-allowed disabled:opacity-40 items-center justify-center rounded-full border border-stone-200 bg-white hover:border-copper-500" aria-label="Berikutnya">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
                 </button>
             </div>

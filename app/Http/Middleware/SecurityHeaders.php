@@ -16,7 +16,7 @@ class SecurityHeaders
     private const PRIVATE_PATHS = [
         'admin', 'admin/*', 'customer', 'customer/*', 'login', 'register', 'forgot-password',
         'reset-password', 'reset-password/*', 'verify-email', 'verify-email/*', 'confirm-password',
-        'two-factor', 'two-factor/*', 'auth/*', 'email/*', 'webhooks/*', 'bandingkan',
+        'two-factor', 'two-factor/*', 'auth/*', 'email/*', 'webhooks/*',
     ];
 
     public function handle(Request $request, Closure $next): Response

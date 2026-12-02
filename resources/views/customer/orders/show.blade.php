@@ -248,6 +248,29 @@
         </div>
     @endif
 
+    {{-- Invoice: tombol jelas, langsung terunduh --}}
+    @if($order->status !== 'batal')
+        <div class="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-stone-200 bg-white p-4">
+            <div class="min-w-0 flex-1 text-sm text-stone-600">Invoice pesanan {{ $order->order_number }}</div>
+            <a href="{{ route('customer.orders.invoice', $order->order_number) }}" class="btn btn-primary btn-sm">Unduh Invoice (PDF)</a>
+            <a href="{{ route('customer.orders.invoice', [$order->order_number, 'lihat' => 1]) }}" target="_blank" rel="noopener" class="text-sm text-copper-600 hover:underline">Lihat</a>
+        </div>
+    @endif
+
+    {{-- Pesanan sudah dibayar: pembatalan lewat admin (karena ada stok & pengembalian dana) --}}
+    @if(in_array($order->status, ['dikonfirmasi', 'diproses'], true))
+        @php $waNo = !empty($site['contact_whatsapp']) ? preg_replace('/\D/', '', $site['contact_whatsapp']) : null; @endphp
+        <div class="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <p class="font-medium">Ingin membatalkan pesanan ini?</p>
+            <p class="mt-1">Pesanan sudah dibayar, jadi pembatalan diajukan ke admin supaya stok dan pengembalian dana diproses dengan benar. Ajukan secepatnya, sebelum pesanan dikirim.</p>
+            @if($waNo)
+                <a href="https://wa.me/{{ $waNo }}?text={{ urlencode('Halo, saya ingin membatalkan pesanan ' . $order->order_number . '.') }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm mt-3 inline-flex">Ajukan pembatalan via WhatsApp</a>
+            @else
+                <a href="{{ route('contact.index') }}" class="btn btn-outline btn-sm mt-3 inline-flex">Hubungi admin</a>
+            @endif
+        </div>
+    @endif
+
     {{-- Info Pengiriman --}}
     <x-order-timeline :order="$order" />
 
@@ -324,10 +347,6 @@
         </form>
     @endif
 
-    <div class="text-center mb-4">
-        <a href="{{ route('customer.orders.invoice', $order->order_number) }}" target="_blank"
-           class="text-sm text-copper-600 hover:underline">Unduh Invoice (PDF)</a>
-    </div>
 
     <div class="text-center">
         <a href="{{ route('customer.orders.index') }}" 

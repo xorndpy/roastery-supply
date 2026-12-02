@@ -3,9 +3,18 @@
 @section('title', 'Keranjang Belanja')
 
 @section('content')
+@php
+    $prev = url()->previous();
+    $sameHost = parse_url($prev, PHP_URL_HOST) === request()->getHost();
+    $backUrl = ($sameHost && !preg_match('#/(keranjang|cart|checkout)#', $prev)) ? $prev : route('products.index');
+@endphp
 <x-page-header plain title="Keranjang" :crumbs="[['Beranda', route('home')], ['Keranjang']]" />
 
 <div class="container-x py-6 sm:py-10 pb-28 lg:pb-10">
+    <a href="{{ $backUrl }}" class="mb-4 inline-flex items-center gap-1.5 text-sm text-stone-600 hover:text-stone-900">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        Kembali
+    </a>
     @if(session('success'))<div class="mb-5 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800">{{ session('success') }}</div>@endif
     @if(session('error'))<div class="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">{{ session('error') }}</div>@endif
     @if(session('warning'))<div class="mb-5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">{{ session('warning') }}</div>@endif

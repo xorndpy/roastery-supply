@@ -122,7 +122,7 @@ class OrderController extends Controller
         try {
             $this->orders->cancel($order, 'Dibatalkan oleh customer.', auth()->id(), ['menunggu_bayar']);
         } catch (DomainException) {
-            return back()->with('error', 'Pesanan yang sudah dibayar tidak bisa dibatalkan sendiri. Hubungi admin.');
+            return back()->with('error', 'Pesanan yang sudah dibayar tidak bisa dibatalkan sendiri. Ajukan pembatalan ke admin lewat WhatsApp di halaman pesanan.');
         }
 
         return back()->with('success', 'Pesanan dibatalkan.');
@@ -148,9 +148,11 @@ class OrderController extends Controller
     {
         $order = $this->findOwn($orderNumber, ['customer', 'items', 'payment']);
 
-        return Pdf::loadView('pdf.invoice', compact('order'))
-            ->setPaper('a4')
-            ->stream('invoice-' . $order->order_number . '.pdf');
+        $pdf = Pdf::loadView('pdf.invoice', compact('order'))->setPaper('a4');
+        $name = 'invoice-' . $order->order_number . '.pdf';
+
+        // ?lihat=1 -> buka di tab baru; default -> langsung terunduh.
+        return request()->boolean('lihat') ? $pdf->stream($name) : $pdf->download($name);
     }
 
     private function deleteProof(string $path): void
