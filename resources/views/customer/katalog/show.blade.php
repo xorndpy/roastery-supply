@@ -53,6 +53,18 @@
 </div>
 
 <div class="container-x py-8 sm:py-10">
+    @php
+        $prev = url()->previous();
+        $okPrev = parse_url($prev, PHP_URL_HOST) === request()->getHost()
+            && rtrim(strtok($prev, '?'), '/') !== rtrim(url()->current(), '/')
+            && !preg_match('#/(keranjang|cart|checkout|login|register|masuk|daftar)#', $prev);
+        $backUrl = $okPrev ? $prev : route('products.index');
+        $backLabel = (!$okPrev || rtrim(strtok($prev, '?'), '/') === rtrim(route('products.index'), '/')) ? 'Kembali ke daftar produk' : 'Kembali';
+    @endphp
+    <a href="{{ $backUrl }}" class="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-stone-600 transition hover:text-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        {{ $backLabel }}
+    </a>
     @if(session('success'))<div class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{{ session('success') }}</div>@endif
     @if(session('error'))<div class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{{ session('error') }}</div>@endif
 

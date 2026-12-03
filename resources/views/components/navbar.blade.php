@@ -63,8 +63,8 @@
         </div>
 
         <div class="ml-auto flex items-center gap-4 lg:hidden">
-            <button type="button" @click="open = true" class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500 focus-visible:ring-offset-2" aria-label="Buka menu" :aria-expanded="open">
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h10"/></svg>
+            <button type="button" @click="open = true" class="flex h-11 w-11 items-center justify-center rounded-xl text-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500" aria-label="Buka menu" :aria-expanded="open">
+                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             </button>
         </div>
     </div>
