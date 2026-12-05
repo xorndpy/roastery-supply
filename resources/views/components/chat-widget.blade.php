@@ -25,7 +25,7 @@
     {{-- Tombol buka: pil dengan tulisan, supaya orang awam tahu ini asisten --}}
     {{-- HP: lingkaran putih tipis (samar), hilang saat layar digeser dan muncul lagi saat diam. Layar lebar: pil, selalu tampil. --}}
     <button type="button" x-show="!open" @click="openChat()"
-            :style="hide ? 'opacity:0;transform:translateX(calc(100% + 1rem));pointer-events:none' : ''"
+            :style="hide ? { 'opacity': '0', 'transform': 'translateX(calc(100% + 1rem))', 'pointer-events': 'none' } : {}"
             class="fixed right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-white/90 text-brand shadow-md ring-1 ring-black/10 backdrop-blur focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500 sm:right-5 sm:h-auto sm:w-max sm:max-w-[calc(100vw-2rem)] sm:gap-2.5 sm:bg-brand sm:py-2 sm:pl-2 sm:pr-5 sm:text-white sm:shadow-lg sm:shadow-black/25 sm:ring-0 sm:backdrop-blur-none sm:hover:shadow-xl"
             style="bottom:max(1rem, env(safe-area-inset-bottom)); transition:opacity .25s ease, transform .25s ease" aria-label="Buka chat dengan asisten">
         <span class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-brand sm:bg-white">
