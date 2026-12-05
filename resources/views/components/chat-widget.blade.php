@@ -11,23 +11,22 @@
         'admin'      => $waUrl ?: route('contact.index'),
         'adminBlank' => (bool) $waUrl,
     ];
-    // Ikon robot supaya jelas ini asisten otomatis (bukan sekadar ikon chat biasa).
-    $robot = fn (string $cls) => '<svg class="' . $cls . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5V6"/><circle cx="12" cy="2.8" r="1" fill="currentColor"/><rect x="5" y="6" width="14" height="11" rx="3.2"/><path d="M3 10.2v3.6M21 10.2v3.6"/><circle cx="9.3" cy="11" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.7" cy="11" r="1.1" fill="currentColor" stroke="none"/><path d="M9.6 14.2c.7.6 1.5.9 2.4.9s1.7-.3 2.4-.9"/><path d="M9 17v1.6a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1V17"/></svg>';
-    $logo = !empty($site['site_logo']) ? media_url($site['site_logo']) : null;
-    $mark = fn (string $imgCls, string $svgCls) => $logo
-        ? '<img src="' . e($logo) . '" alt="" class="' . $imgCls . '">'
-        : $robot($svgCls);
+    // Maskot asisten (public/images/maskot-koffline.svg). Ganti file itu untuk mengganti gambarnya.
+    $mascot = asset('images/maskot-koffline.svg');
+    $mark = fn (string $imgCls) => '<img src="' . e($mascot) . '" alt="" width="44" height="48" decoding="async" class="' . $imgCls . '">';
 @endphp
 
 <div x-data="chatWidget(@js($cfg))" x-cloak @keydown.escape.window="open = false">
     {{-- Tombol buka: pil dengan tulisan, supaya orang awam tahu ini asisten --}}
+    {{-- HP: lingkaran putih tipis (samar), hilang saat layar digeser dan muncul lagi saat diam. Layar lebar: pil, selalu tampil. --}}
     <button type="button" x-show="!open" @click="openChat()"
-            class="fixed right-4 z-40 flex w-max max-w-[calc(100vw-2rem)] items-center gap-2.5 rounded-full bg-brand p-1.5 text-white shadow-lg shadow-black/25 transition hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500 focus-visible:ring-offset-2 sm:right-5 sm:py-2 sm:pl-2 sm:pr-5"
-            style="bottom:max(1rem, env(safe-area-inset-bottom))" aria-label="Buka chat dengan asisten">
-        <span class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-brand sm:h-10 sm:w-10">
-            {!! $mark('h-7 w-7 object-contain sm:h-6 sm:w-6', 'h-6 w-6') !!}
-            <span x-show="unread" class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[11px] font-bold leading-none text-white ring-2 ring-white">1</span>
+            :style="hide ? 'opacity:0;transform:translateX(calc(100% + 1rem));pointer-events:none' : ''"
+            class="fixed right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-white/90 text-brand shadow-md ring-1 ring-black/10 backdrop-blur focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500 sm:right-5 sm:h-auto sm:w-max sm:max-w-[calc(100vw-2rem)] sm:gap-2.5 sm:bg-brand sm:py-2 sm:pl-2 sm:pr-5 sm:text-white sm:shadow-lg sm:shadow-black/25 sm:ring-0 sm:backdrop-blur-none sm:hover:shadow-xl"
+            style="bottom:max(1rem, env(safe-area-inset-bottom)); transition:opacity .25s ease, transform .25s ease" aria-label="Buka chat dengan asisten">
+        <span class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-brand sm:bg-white">
+            {!! $mark('h-11 w-11 object-contain sm:h-8 sm:w-8') !!}
         </span>
+        <span x-show="unread" class="absolute right-0 top-0 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[11px] font-bold leading-none text-white ring-2 ring-white sm:left-9 sm:right-auto sm:top-0.5">1</span>
         <span class="hidden whitespace-nowrap text-left leading-tight sm:block">
             <span class="block text-sm font-semibold">Tanya Asisten</span>
             <span class="flex items-center gap-1.5 text-xs text-white/80"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>Online</span>
@@ -39,7 +38,7 @@
              class="fixed right-4 z-50 flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl sm:right-5"
              style="bottom:max(1rem, env(safe-area-inset-bottom)); width:calc(100vw - 2rem); max-width:23rem; height:min(36rem, calc(100dvh - 5rem))">
         <header class="flex items-center gap-3 bg-brand px-4 py-3 text-white">
-            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white p-1 text-brand">{!! $mark('h-full w-full object-contain', 'h-7 w-7') !!}</span>
+            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-0.5">{!! $mark('h-full w-full object-contain') !!}</span>
             <div class="min-w-0 flex-1">
                 <p class="truncate text-[15px] font-semibold">Asisten {{ $siteName }}</p>
                 <p class="flex items-center gap-1.5 text-xs text-white/75"><span class="h-2 w-2 rounded-full bg-emerald-400"></span>Menjawab otomatis · online</p>
@@ -105,7 +104,7 @@
 <script>
 document.addEventListener('alpine:init', () => {
     Alpine.data('chatWidget', (cfg) => ({
-        cfg, open: false, input: '', loading: false, msgs: [], unread: true,
+        cfg, open: false, input: '', loading: false, msgs: [], unread: true, hide: false,
 
         now() { return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace(':', '.'); },
 
@@ -116,6 +115,16 @@ document.addEventListener('alpine:init', () => {
             } catch (e) {}
             if (!this.msgs.length) this.msgs.push({ role: 'bot', text: cfg.greeting, time: this.now() });
             this.$watch('open', (v) => { if (v) this.scroll(); });
+
+            // Di HP: tombol hilang saat halaman digeser, muncul lagi saat berhenti. Di layar lebar tidak berpengaruh.
+            const mq = window.matchMedia('(max-width: 639.98px)');
+            let timer = null;
+            window.addEventListener('scroll', () => {
+                if (!mq.matches) return;
+                this.hide = true;
+                clearTimeout(timer);
+                timer = setTimeout(() => { this.hide = false; }, 300);
+            }, { passive: true });
         },
 
         openChat() {
