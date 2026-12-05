@@ -91,6 +91,16 @@
                         <svg class="h-4 w-4 text-stone-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
                     </button>
                 @endif
+
+                {{-- Bagikan: pojok kanan atas foto. Area sentuh 44px, tidak bentrok dengan panah foto di tengah. --}}
+                <button type="button" onclick="shareProduct(this)"
+                        data-url="{{ route('products.show', $product->slug) }}" data-title="{{ $product->name }}"
+                        data-text="{{ $product->name }} - Rp {{ number_format($product->price, 0, ',', '.') }}"
+                        style="top:.75rem;right:.75rem"
+                        class="absolute z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-stone-700 shadow ring-1 ring-stone-200 transition hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500"
+                        aria-label="Bagikan {{ $product->name }}" title="Bagikan">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg>
+                </button>
             </div>
 
             @if($imgs->count() > 1)
@@ -112,13 +122,6 @@
                     <div class="text-[11px] font-semibold uppercase tracking-wide text-stone-500">{{ $product->brand->name ?? '' }}</div>
                     <h1 class="mt-1 font-sans text-2xl font-extrabold leading-tight text-slate-900 sm:text-3xl">{{ $product->name }}</h1>
                 </div>
-                <button type="button" onclick="shareProduct(this)"
-                        data-url="{{ route('products.show', $product->slug) }}" data-title="{{ $product->name }}"
-                        data-text="{{ $product->name }} - Rp {{ number_format($product->price, 0, ',', '.') }}"
-                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-stone-300 bg-white text-stone-700 shadow-sm transition hover:border-stone-400 hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500"
-                        aria-label="Bagikan {{ $product->name }}" title="Bagikan">
-                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg>
-                </button>
             </div>
             <x-share-script />
 
