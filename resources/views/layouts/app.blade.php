@@ -22,7 +22,7 @@
     </main>
 
     <x-footer />
-    <x-whatsapp-float />
+    <x-chat-widget />
 
     @stack('scripts')
     <x-confirm-dialog />

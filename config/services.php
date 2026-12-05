@@ -86,4 +86,17 @@ return [
         'process_inline'    => (bool) env('MIDTRANS_PROCESS_INLINE', true),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Gemini (asisten chat / bot)
+    |--------------------------------------------------------------------------
+    | Buat API key gratis di Google AI Studio, isi GEMINI_API_KEY di .env.
+    | GEMINI_MODEL: nama model Flash yang tersedia di AI Studio. Alias "gemini-flash-latest"
+    | otomatis mengikuti Flash terbaru; ganti ke nama model tertentu bila perlu.
+    */
+    'gemini' => [
+        'key'   => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-flash-latest'),
+    ],
+
 ];

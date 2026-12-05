@@ -171,12 +171,20 @@
                 </button>
             </form>
 
-            @if($wa)
-                <div class="mt-3">
+            <div class="mt-3 grid gap-3 {{ $wa ? 'grid-cols-2' : 'grid-cols-1' }}">
+                @if($wa)
                     <a href="https://wa.me/{{ $wa }}?text={{ urlencode('Halo, saya ingin bertanya tentang ' . $product->name) }}" target="_blank" rel="noopener noreferrer"
                        class="block rounded-xl border border-stone-300 bg-white py-2.5 text-center text-sm font-semibold text-slate-700 hover:bg-stone-50">WhatsApp</a>
-                </div>
-            @endif
+                @endif
+                <button type="button" onclick="shareProduct(this)"
+                        data-url="{{ route('products.show', $product->slug) }}" data-title="{{ $product->name }}"
+                        data-text="{{ $product->name }} - Rp {{ number_format($product->price, 0, ',', '.') }}"
+                        class="flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white py-2.5 text-center text-sm font-semibold text-slate-700 hover:bg-stone-50">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg>
+                    Bagikan
+                </button>
+            </div>
+            <x-share-script />
         </div>
     </div>
 

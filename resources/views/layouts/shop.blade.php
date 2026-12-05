@@ -23,7 +23,7 @@
     </main>
 
     <x-footer />
-    <x-whatsapp-float />
+    <x-chat-widget />
     <x-cart-toast />
 
     @stack('scripts')

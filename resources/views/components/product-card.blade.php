@@ -12,6 +12,7 @@
 @endphp
 
 <div class="group flex h-full flex-col overflow-hidden rounded-lg border border-stone-200 bg-white transition-colors duration-200 hover:border-stone-400">
+    <div class="relative">
     <a href="{{ route('products.show', $product->slug) }}" class="relative block {{ $ratio }} overflow-hidden bg-white">
         @if($image)
             <img src="{{ thumb_url($image->image) }}" alt="{{ $product->name }}" loading="lazy" decoding="async" width="480" height="480"
@@ -27,6 +28,15 @@
             </div>
         @endif
     </a>
+        <button type="button" onclick="shareProduct(this)"
+                data-url="{{ route('products.show', $product->slug) }}" data-title="{{ $product->name }}"
+                data-text="{{ $product->name }} - Rp {{ number_format($product->price, 0, ',', '.') }}"
+                class="absolute right-2 top-2 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-stone-700 shadow ring-1 ring-stone-200 transition hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500 sm:right-3 sm:top-3"
+                aria-label="Bagikan {{ $product->name }}">
+            <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg>
+        </button>
+    </div>
+    <x-share-script />
 
     <div class="flex flex-1 flex-col border-t border-stone-100 p-3 sm:p-5">
         @if($product->brand)

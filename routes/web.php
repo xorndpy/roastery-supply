@@ -25,6 +25,7 @@ use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\LegalController;
 use App\Http\Controllers\Web\SitemapController;
 use App\Http\Controllers\Web\KatalogController;
+use App\Http\Controllers\Web\BotController;
 use App\Http\Controllers\Web\CartController;
 use App\Http\Controllers\Web\CheckoutController;
 use App\Http\Controllers\Web\ContactController;
@@ -91,6 +92,7 @@ Route::get('/kebijakan-privasi', [LegalController::class, 'privacy'])->name('leg
 Route::get('/syarat-ketentuan', [LegalController::class, 'terms'])->name('legal.terms');
 Route::get('/kontak', [ContactController::class, 'index'])->name('contact.index');
 Route::post('/kontak', [ContactController::class, 'store'])->middleware('throttle:5,10')->name('contact.send');
+Route::post('/bot', [BotController::class, 'ask'])->middleware('throttle:15,1')->name('bot.ask');
 Route::get('/cabang', [HomeController::class, 'branches'])->name('branches.index');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
