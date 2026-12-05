@@ -24,6 +24,13 @@ class BotController extends Controller
 {
     private const HANDOFF = '[[ADMIN]]';
 
+    /** Pola upaya "membujuk" bot membocorkan atau mengubah aturannya. Cocok -> tidak dikirim ke AI sama sekali. */
+    private const INJECTION = '/(abaikan|lupakan|hiraukan|ignore|disregard|forget).{0,40}(aturan|instruksi|perintah|instruction|prompt|rules?|sebelumnya|previous)'
+        . '|(system|sistem)\s*prompt|prompt\s*(awal|sistem|mu|kamu)|instruksi\s*(awal|sistem|mu|kamu)'
+        . '|(tampilkan|bocorkan|ungkap|sebutkan|tulis ulang|ulangi).{0,30}(instruksi|prompt|aturan)'
+        . '|(reveal|show|print|repeat|leak).{0,30}(prompt|instructions|rules)'
+        . '|jailbreak|developer\s*mode|do anything now/iu';
+
     public function ask(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -33,7 +40,16 @@ class BotController extends Controller
             'history.*.text'   => ['required_with:history', 'string', 'max:1000'],
         ]);
 
-        $question = trim(strip_tags($data['message']));
+        $question = $this->mask(trim(strip_tags($data['message'])));
+        foreach ($data['history'] ?? [] as $i => $h) {
+            $data['history'][$i]['text'] = $this->mask((string) $h['text']);
+        }
+
+        if (preg_match(self::INJECTION, $question)) {
+            $this->audit('ditolak_injeksi', $question);
+
+            return $this->reply('Maaf, saya hanya bisa membantu seputar produk dan layanan toko. Ada yang ingin ditanyakan soal itu?', false, $question);
+        }
 
         $key = config('services.gemini.key');
         if (!$key || $this->overDailyLimit()) {
@@ -44,6 +60,8 @@ class BotController extends Controller
             $answer = $this->askGemini($question, $data['history'] ?? [], $key);
         } catch (\Throwable $e) {
             Log::warning('Bot AI gagal: ' . $e->getMessage());
+            $this->audit('api_gagal', $question);
+
             return $this->fallback($question);
         }
 
@@ -51,8 +69,18 @@ class BotController extends Controller
             return $this->fallback($question);
         }
 
+        // Jaga-jaga: kalau jawaban memuat potongan aturan internal, jangan ditampilkan.
+        if (str_contains($answer, 'DATA TOKO') || str_contains($answer, 'Kamu adalah asisten virtual') || str_contains($answer, 'ATURAN:')) {
+            $this->audit('ditolak_bocor_aturan', $question);
+
+            return $this->reply('Maaf, saya hanya bisa membantu seputar produk dan layanan toko. Ada yang ingin ditanyakan soal itu?', false, $question);
+        }
+
         $handoff = str_contains($answer, self::HANDOFF);
         $answer = trim(str_replace(self::HANDOFF, '', $answer));
+        if ($handoff) {
+            $this->audit('belum_terjawab', $question);
+        }
 
         return $this->reply($answer, $handoff, $question);
     }
@@ -196,6 +224,26 @@ TXT;
         $l[] = 'Nomor rekening (bila ada) tidak disebutkan di chat; hanya tampil di halaman pesanan.';
 
         return implode("\n", $l);
+    }
+
+
+    /** Sembunyikan data sensitif sebelum dikirim ke AI atau dicatat: nomor kartu dan email. */
+    private function mask(string $text): string
+    {
+        $text = preg_replace('/\b\d(?:[ -]?\d){12,18}\b/', '[angka disembunyikan]', $text);
+
+        return preg_replace('/[\w.+-]+@[\w-]+\.[\w.-]+/', '[email disembunyikan]', $text);
+    }
+
+    /** Catatan khusus bot di storage/logs/bot-*.log (14 hari): pertanyaan ditolak atau belum terjawab. */
+    private function audit(string $type, string $question): void
+    {
+        try {
+            Log::build(['driver' => 'daily', 'path' => storage_path('logs/bot.log'), 'days' => 14])
+                ->info($type, ['pertanyaan' => Str::limit($question, 200, '…'), 'ip' => request()->ip()]);
+        } catch (\Throwable $e) {
+            // pencatatan tidak boleh mengganggu jawaban
+        }
     }
 
     /** Jawaban cadangan (tanpa AI): cocokkan kata kunci dengan FAQ, kalau tidak ada serahkan ke admin. */

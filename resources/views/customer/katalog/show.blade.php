@@ -107,8 +107,20 @@
 
         {{-- Info --}}
         <div>
-            <div class="text-[11px] font-semibold uppercase tracking-wide text-stone-500">{{ $product->brand->name ?? '' }}</div>
-            <h1 class="mt-1 font-sans text-2xl font-extrabold leading-tight text-slate-900 sm:text-3xl">{{ $product->name }}</h1>
+            <div class="flex items-start gap-3">
+                <div class="min-w-0 flex-1">
+                    <div class="text-[11px] font-semibold uppercase tracking-wide text-stone-500">{{ $product->brand->name ?? '' }}</div>
+                    <h1 class="mt-1 font-sans text-2xl font-extrabold leading-tight text-slate-900 sm:text-3xl">{{ $product->name }}</h1>
+                </div>
+                <button type="button" onclick="shareProduct(this)"
+                        data-url="{{ route('products.show', $product->slug) }}" data-title="{{ $product->name }}"
+                        data-text="{{ $product->name }} - Rp {{ number_format($product->price, 0, ',', '.') }}"
+                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-stone-300 bg-white text-stone-700 shadow-sm transition hover:border-stone-400 hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500"
+                        aria-label="Bagikan {{ $product->name }}" title="Bagikan">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg>
+                </button>
+            </div>
+            <x-share-script />
 
             @if($reviewCount)
                 <a href="#ulasan" class="mt-1.5 inline-flex items-center gap-1.5 text-sm text-stone-600">
@@ -171,20 +183,12 @@
                 </button>
             </form>
 
-            <div class="mt-3 grid gap-3 {{ $wa ? 'grid-cols-2' : 'grid-cols-1' }}">
-                @if($wa)
+            @if($wa)
+                <div class="mt-3">
                     <a href="https://wa.me/{{ $wa }}?text={{ urlencode('Halo, saya ingin bertanya tentang ' . $product->name) }}" target="_blank" rel="noopener noreferrer"
                        class="block rounded-xl border border-stone-300 bg-white py-2.5 text-center text-sm font-semibold text-slate-700 hover:bg-stone-50">WhatsApp</a>
-                @endif
-                <button type="button" onclick="shareProduct(this)"
-                        data-url="{{ route('products.show', $product->slug) }}" data-title="{{ $product->name }}"
-                        data-text="{{ $product->name }} - Rp {{ number_format($product->price, 0, ',', '.') }}"
-                        class="flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white py-2.5 text-center text-sm font-semibold text-slate-700 hover:bg-stone-50">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg>
-                    Bagikan
-                </button>
-            </div>
-            <x-share-script />
+                </div>
+            @endif
         </div>
     </div>
 
