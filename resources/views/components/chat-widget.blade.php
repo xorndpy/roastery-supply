@@ -13,7 +13,12 @@
     ];
     // Maskot asisten (public/images/maskot-koffline.svg). Ganti file itu untuk mengganti gambarnya.
     $mascot = asset('images/maskot-koffline.svg');
-    $mark = fn (string $imgCls) => '<img src="' . e($mascot) . '" alt="" width="44" height="48" decoding="async" class="' . $imgCls . '">';
+    // Fallback: kalau gambar maskot gagal dimuat (404, jaringan, file hilang saat deploy), tampilkan ikon chat inline
+    // supaya tombol tetap terbaca sebagai "chat" dan tidak jadi lingkaran kosong.
+    $chatIcon = '<svg style="display:none;padding:.25rem" class="text-brand ' . '%CLS%' . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12Z"/><path d="M8.5 11h7M8.5 14h4.5"/></svg>';
+    $mark = fn (string $imgCls) => '<img src="' . e($mascot) . '" alt="" width="44" height="48" decoding="async" class="' . $imgCls . '"'
+        . ' onerror="this.style.display=\'none\';var f=this.nextElementSibling;if(f)f.style.display=\'block\'">'
+        . str_replace('%CLS%', $imgCls, $chatIcon);
 @endphp
 
 <div x-data="chatWidget(@js($cfg))" x-cloak @keydown.escape.window="open = false">
