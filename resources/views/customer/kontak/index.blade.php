@@ -63,6 +63,7 @@
 
         <form method="POST" action="{{ route('contact.send') }}" class="mt-6 space-y-5">
             @csrf
+            <input type="hidden" name="_t" value="{{ \Illuminate\Support\Facades\Crypt::encryptString((string) now()->timestamp) }}">
 
             {{-- Honeypot anti-spam --}}
             <div style="position:absolute;left:-10000px" aria-hidden="true">
@@ -72,28 +73,28 @@
             <div class="grid gap-5 sm:grid-cols-2">
                 <div>
                     <label for="c-name" class="mb-1.5 block text-sm font-medium">Nama Anda</label>
-                    <input id="c-name" type="text" name="name" value="{{ old('name') }}" required placeholder="Masukkan nama Anda" class="field">
+                    <input id="c-name" type="text" name="name" value="{{ old('name') }}" required maxlength="255" autocomplete="name" placeholder="Masukkan nama Anda" class="field">
                     @error('name') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label for="c-email" class="mb-1.5 block text-sm font-medium">Email Anda</label>
-                    <input id="c-email" type="email" name="email" value="{{ old('email') }}" required placeholder="Masukkan email Anda" class="field">
+                    <input id="c-email" type="email" name="email" value="{{ old('email') }}" required maxlength="255" autocomplete="email" placeholder="Masukkan email Anda" class="field">
                     @error('email') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label for="c-phone" class="mb-1.5 block text-sm font-medium">Nomor Telepon <span class="font-normal text-stone-400">(opsional)</span></label>
-                    <input id="c-phone" type="text" name="phone" value="{{ old('phone') }}" placeholder="08xxxxxxxxxx" class="field">
+                    <input id="c-phone" type="text" name="phone" value="{{ old('phone') }}" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" class="field">
                 </div>
                 <div>
                     <label for="c-subject" class="mb-1.5 block text-sm font-medium">Subjek</label>
-                    <input id="c-subject" type="text" name="subject" value="{{ old('subject') }}" required placeholder="Contoh: Tanya mesin espresso" class="field">
+                    <input id="c-subject" type="text" name="subject" value="{{ old('subject') }}" required maxlength="255" placeholder="Contoh: Tanya mesin espresso" class="field">
                     @error('subject') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
             </div>
 
             <div>
                 <label for="c-message" class="mb-1.5 block text-sm font-medium">Pesan Anda</label>
-                <textarea id="c-message" name="message" rows="5" required placeholder="Tuliskan pertanyaan atau kebutuhan Anda…" class="field-area">{{ old('message') }}</textarea>
+                <textarea id="c-message" name="message" rows="5" required maxlength="5000" minlength="5" placeholder="Tuliskan pertanyaan atau kebutuhan Anda…" class="field-area">{{ old('message') }}</textarea>
                 @error('message') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
             </div>
 

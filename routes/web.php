@@ -91,7 +91,7 @@ Route::get('/faq', [HomeController::class, 'faq'])->name('faq');
 Route::get('/kebijakan-privasi', [LegalController::class, 'privacy'])->name('legal.privacy');
 Route::get('/syarat-ketentuan', [LegalController::class, 'terms'])->name('legal.terms');
 Route::get('/kontak', [ContactController::class, 'index'])->name('contact.index');
-Route::post('/kontak', [ContactController::class, 'store'])->middleware('throttle:5,10')->name('contact.send');
+Route::post('/kontak', [ContactController::class, 'store'])->middleware(['throttle:5,10', 'throttle:20,1440,kontak_harian'])->name('contact.send');
 Route::post('/bot', [BotController::class, 'ask'])->middleware('throttle:15,1')->name('bot.ask');
 Route::get('/cabang', [HomeController::class, 'branches'])->name('branches.index');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');

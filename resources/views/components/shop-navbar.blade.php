@@ -46,7 +46,7 @@
         <form action="{{ route('products.index') }}" method="GET" role="search" class="hidden flex-1 md:block lg:ml-auto lg:max-w-md">
             <label for="shop-search" class="sr-only">Cari produk</label>
             <div class="relative">
-                <input id="shop-search" type="search" name="search" value="{{ request('search') }}" placeholder="Cari produk, SKU…" autocomplete="off"
+                <input id="shop-search" type="search" name="search" value="{{ request('search') }}" placeholder="Cari produk…" autocomplete="off"
                        class="h-10 w-full rounded-full border border-stone-300 bg-stone-50 pl-4 pr-12 text-sm placeholder:text-stone-500 focus:border-copper-500 focus:bg-white focus:ring-4 focus:ring-copper-500/15">
                 <button type="submit" class="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-brand text-white transition hover:bg-brand-dark" aria-label="Cari">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>

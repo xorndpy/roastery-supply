@@ -13,20 +13,24 @@
     ];
     // Ikon robot supaya jelas ini asisten otomatis (bukan sekadar ikon chat biasa).
     $robot = fn (string $cls) => '<svg class="' . $cls . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5V6"/><circle cx="12" cy="2.8" r="1" fill="currentColor"/><rect x="5" y="6" width="14" height="11" rx="3.2"/><path d="M3 10.2v3.6M21 10.2v3.6"/><circle cx="9.3" cy="11" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.7" cy="11" r="1.1" fill="currentColor" stroke="none"/><path d="M9.6 14.2c.7.6 1.5.9 2.4.9s1.7-.3 2.4-.9"/><path d="M9 17v1.6a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1V17"/></svg>';
+    $logo = !empty($site['site_logo']) ? media_url($site['site_logo']) : null;
+    $mark = fn (string $imgCls, string $svgCls) => $logo
+        ? '<img src="' . e($logo) . '" alt="" class="' . $imgCls . '">'
+        : $robot($svgCls);
 @endphp
 
 <div x-data="chatWidget(@js($cfg))" x-cloak @keydown.escape.window="open = false">
     {{-- Tombol buka: pil dengan tulisan, supaya orang awam tahu ini asisten --}}
     <button type="button" x-show="!open" @click="openChat()"
-            class="fixed right-4 z-40 flex items-center gap-2.5 rounded-full bg-brand py-1.5 pl-1.5 pr-4 text-white shadow-lg shadow-black/20 transition hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500 focus-visible:ring-offset-2 sm:right-5 sm:py-2 sm:pl-2"
-            style="bottom:max(1rem, env(safe-area-inset-bottom))" aria-label="Buka chat dengan asisten AI">
-        <span class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand">
-            {!! $robot('h-6 w-6') !!}
-            <span x-show="unread" class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[11px] font-bold text-white ring-2 ring-white">1</span>
+            class="fixed right-4 z-40 flex w-max max-w-[calc(100vw-2rem)] items-center gap-2.5 rounded-full bg-brand p-1.5 text-white shadow-lg shadow-black/25 transition hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500 focus-visible:ring-offset-2 sm:right-5 sm:py-2 sm:pl-2 sm:pr-5"
+            style="bottom:max(1rem, env(safe-area-inset-bottom))" aria-label="Buka chat dengan asisten">
+        <span class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-brand sm:h-10 sm:w-10">
+            {!! $mark('h-7 w-7 object-contain sm:h-6 sm:w-6', 'h-6 w-6') !!}
+            <span x-show="unread" class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[11px] font-bold leading-none text-white ring-2 ring-white">1</span>
         </span>
-        <span class="text-left leading-tight">
+        <span class="hidden whitespace-nowrap text-left leading-tight sm:block">
             <span class="block text-sm font-semibold">Tanya Asisten</span>
-            <span class="hidden items-center gap-1.5 text-xs text-white/75 sm:flex"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>Asisten AI · online</span>
+            <span class="flex items-center gap-1.5 text-xs text-white/80"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>Online</span>
         </span>
     </button>
 
@@ -35,9 +39,9 @@
              class="fixed right-4 z-50 flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl sm:right-5"
              style="bottom:max(1rem, env(safe-area-inset-bottom)); width:calc(100vw - 2rem); max-width:23rem; height:min(36rem, calc(100dvh - 5rem))">
         <header class="flex items-center gap-3 bg-brand px-4 py-3 text-white">
-            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-brand">{!! $robot('h-7 w-7') !!}</span>
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white p-1 text-brand">{!! $mark('h-full w-full object-contain', 'h-7 w-7') !!}</span>
             <div class="min-w-0 flex-1">
-                <p class="flex items-center gap-2 truncate text-[15px] font-semibold">Asisten {{ $siteName }} <span class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-bold tracking-wide">AI</span></p>
+                <p class="truncate text-[15px] font-semibold">Asisten {{ $siteName }}</p>
                 <p class="flex items-center gap-1.5 text-xs text-white/75"><span class="h-2 w-2 rounded-full bg-emerald-400"></span>Menjawab otomatis · online</p>
             </div>
             <button type="button" @click="open = false" class="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="Tutup chat">
@@ -48,7 +52,7 @@
         <div x-ref="list" class="flex-1 space-y-3 overflow-y-auto bg-stone-50 px-3 py-4" aria-live="polite">
             <template x-for="(m, i) in msgs" :key="i">
                 <div class="flex flex-col gap-1" :class="m.role === 'user' ? 'items-end' : 'items-start'">
-                    <p x-show="m.role === 'bot' && (i === 0 || msgs[i - 1].role !== 'bot')" class="px-1 text-[11px] font-medium text-stone-500" x-text="'Asisten AI' + (m.time ? ' · ' + m.time : '')"></p>
+                    <p x-show="m.role === 'bot' && (i === 0 || msgs[i - 1].role !== 'bot')" class="px-1 text-[11px] font-medium text-stone-500" x-text="'Asisten' + (m.time ? ' · ' + m.time : '')"></p>
                     <div :class="m.role === 'user' ? 'max-w-[85%] rounded-2xl rounded-br-sm bg-brand px-3.5 py-2 text-sm text-white' : 'max-w-[90%] rounded-2xl rounded-bl-sm bg-white px-3.5 py-2.5 text-sm text-stone-800 ring-1 ring-stone-200'"
                          style="overflow-wrap:anywhere" x-html="html(m.text)"></div>
                     <template x-if="m.wa">
@@ -92,7 +96,7 @@
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </button>
             </div>
-            <p class="mt-2 text-center text-[11px] text-stone-500">Dijawab oleh AI dan bisa keliru. Jangan kirim data pribadi, kata sandi, atau nomor kartu di chat.</p>
+            <p class="mt-2 text-center text-[11px] text-stone-500">Percakapan dilayani otomatis dan dapat diteruskan ke admin kami.</p>
         </div>
     </section>
 </div>
