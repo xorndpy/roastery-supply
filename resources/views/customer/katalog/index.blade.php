@@ -9,7 +9,7 @@
 
     {{-- HERO beranda produk: slider 3-5 foto dari Admin > Banner (tampil di "Katalog"); tanpa banner, hero polos. Terpisah dari foto header kategori. --}}
     @if($promos->isNotEmpty())
-        <section class="relative isolate overflow-hidden bg-[#26180f]" aria-label="Promo"
+        <section class="relative isolate overflow-hidden" aria-label="Promo"
                  @if($multiPromo)
                      x-data="{ i: 0, n: {{ $promos->count() }}, timer: null,
                                play() { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) this.timer = setInterval(() => { this.i = (this.i + 1) % this.n }, 6000) },
@@ -18,8 +18,9 @@
                  @endif>
             <h1 class="sr-only">Katalog produk {{ $site['site_name'] }}</h1>
             {{-- Pembungkus: lebar banner dibatasi 1920px (= 720px x 8/3) dan diletakkan di tengah. Tanpa ini, di layar lebar (>1920px)
-                 banner menyusut ke kiri dan sisanya kosong, serta panah/titik navigasi terlempar ke tepi layar. --}}
-            <div class="relative mx-auto w-full" style="max-width:1920px">
+                 banner menyusut ke kiri dan sisanya kosong, serta panah/titik navigasi terlempar ke tepi layar.
+                 Sisi kiri-kanan sengaja transparan (ikut warna latar halaman); warna gelap hanya di belakang banner agar transisi antar slide tetap halus. --}}
+            <div class="relative mx-auto w-full bg-[#26180f]" style="max-width:1920px">
             {{-- HP & tablet: tinggi mengikuti rasio asli banner (teks di banner tidak terpotong). Desktop: rasio tetap 8:3. --}}
             <div class="grid lg:aspect-[8/3] lg:max-h-[720px] lg:overflow-hidden">
                 @foreach($promos as $k => $promo)
