@@ -17,6 +17,9 @@
                      x-init="play()" @mouseenter="stop()" @mouseleave="stop(); play()"
                  @endif>
             <h1 class="sr-only">Katalog produk {{ $site['site_name'] }}</h1>
+            {{-- Pembungkus: lebar banner dibatasi 1920px (= 720px x 8/3) dan diletakkan di tengah. Tanpa ini, di layar lebar (>1920px)
+                 banner menyusut ke kiri dan sisanya kosong, serta panah/titik navigasi terlempar ke tepi layar. --}}
+            <div class="relative mx-auto w-full" style="max-width:1920px">
             {{-- HP & tablet: tinggi mengikuti rasio asli banner (teks di banner tidak terpotong). Desktop: rasio tetap 8:3. --}}
             <div class="grid lg:aspect-[8/3] lg:max-h-[720px] lg:overflow-hidden">
                 @foreach($promos as $k => $promo)
@@ -55,6 +58,7 @@
                     @endforeach
                 </div>
             @endif
+            </div>
         </section>
     @else
         <section class="relative isolate overflow-hidden bg-[#26180f] text-white">
