@@ -16,6 +16,7 @@
     <x-favicon />
 </head>
 <body class="shop-ui shop-site min-h-screen bg-stone-50 font-sans text-stone-900 antialiased">
+    <x-info-bar />
     <x-shop-navbar />
 
     <main>
@@ -25,6 +26,21 @@
     <x-footer />
     <x-chat-widget />
     <x-cart-toast />
+    <x-compare-bar />
+    <script>
+        // Pilih/batal pilih produk untuk dibandingkan (disimpan di sesi, maks. sesuai batas di server).
+        window.toggleCompare = async function (cb) {
+            const want = cb.checked; cb.disabled = true;
+            try {
+                const r = await fetch(cb.dataset.compareUrl, { method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content || '' } });
+                const j = await r.json();
+                cb.checked = r.ok ? !!j.selected : !want;
+                if (r.ok) window.dispatchEvent(new CustomEvent('compare:changed', { detail: { count: j.count } }));
+                else window.dispatchEvent(new CustomEvent('compare:error', { detail: j.message || 'Tidak bisa menambahkan produk.' }));
+                document.querySelectorAll('input[data-compare-url="' + cb.dataset.compareUrl + '"]').forEach(i => i.checked = cb.checked);
+            } catch (e) { cb.checked = !want; } finally { cb.disabled = false; }
+        };
+    </script>
 
     @stack('scripts')
     <x-confirm-dialog />

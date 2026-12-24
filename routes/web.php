@@ -82,7 +82,12 @@ use App\Http\Controllers\Web\TestimonialController as CustomerTestimonialControl
 // =========================================================================
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/katalog', [KatalogController::class, 'index'])->name('products.index');
+Route::get('/katalog/saran', [KatalogController::class, 'suggest'])->name('products.suggest');
 Route::get('/merek', [KatalogController::class, 'brands'])->name('products.brands');
+// Bandingkan produk (pilihan disimpan di sesi). Controller dan halaman sudah ada; rute ini yang menghubungkannya.
+Route::get('/bandingkan', [\App\Http\Controllers\Web\CompareController::class, 'index'])->name('compare.index');
+Route::post('/bandingkan/{slug}', [\App\Http\Controllers\Web\CompareController::class, 'toggle'])->middleware('throttle:60,1')->name('compare.toggle');
+Route::delete('/bandingkan', [\App\Http\Controllers\Web\CompareController::class, 'clear'])->name('compare.clear');
 Route::get('/produk/{slug}', [KatalogController::class, 'show'])->name('products.show');
 Route::post('/produk/{slug}/penawaran', [\App\Http\Controllers\Web\QuoteController::class, 'store'])->middleware('throttle:5,10')->name('products.quote');
 Route::post('/produk/{slug}/ulasan', [\App\Http\Controllers\Web\ReviewController::class, 'store'])->middleware(['auth', 'throttle:10,1'])->name('products.review');

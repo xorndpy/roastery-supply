@@ -38,7 +38,7 @@
                     </div>
 
                     <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 pt-4">
-                        <div><span class="text-xs text-stone-500">Total</span> <span class="ml-1 text-lg font-semibold text-copper-500">Rp {{ number_format($order->total, 0, ',', '.') }}</span></div>
+                        <div><span class="text-xs text-stone-500">Total</span> <span class="ml-1 text-lg font-semibold text-copper-700">Rp {{ number_format($order->total, 0, ',', '.') }}</span></div>
                         <a href="{{ route('customer.orders.show', $order->order_number) }}" class="btn btn-outline btn-sm">Lihat Detail</a>
                     </div>
                 </div>

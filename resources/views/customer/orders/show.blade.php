@@ -98,7 +98,7 @@
             </div>
             <div class="flex justify-between font-bold text-lg pt-2 border-t">
                 <span>Total</span>
-                <span class="text-copper-500">Rp {{ number_format($order->total, 0, ',', '.') }}</span>
+                <span class="text-copper-700">Rp {{ number_format($order->total, 0, ',', '.') }}</span>
             </div>
             @if($order->ppn_rate)
                 <div class="flex justify-between text-sm text-stone-600">

@@ -11,10 +11,46 @@ use Illuminate\Http\Request;
 
 class KatalogController extends Controller
 {
+    /** Tambahan data kartu produk: rating rata-rata (ulasan disetujui) dan jumlah terjual (pesanan selesai). */
+    private function withCardStats($query)
+    {
+        return $query
+            ->withAvg(['reviews as rating_avg' => fn ($r) => $r->where('is_approved', true)], 'rating')
+            ->withCount(['reviews as rating_count' => fn ($r) => $r->where('is_approved', true)])
+            ->withSum(['orderItems as sold_qty' => fn ($o) => $o->whereHas('order', fn ($x) => $x->where('status', 'selesai'))], 'quantity');
+    }
+
+    /** Saran pencarian (autocomplete): produk, kategori, dan merek yang cocok dengan kata kunci. */
+    public function suggest(Request $request)
+    {
+        $q = trim((string) $request->query('q', ''));
+        if (mb_strlen($q) < 2) {
+            return response()->json(['q' => $q, 'products' => [], 'categories' => [], 'brands' => []]);
+        }
+        $like = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $q) . '%';
+
+        $products = Product::where('is_active', true)
+            ->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('sku', 'like', $like))
+            ->with(['brand', 'images'])->orderBy('name')->take(6)->get()
+            ->map(fn ($p) => [
+                'name'  => $p->name,
+                'brand' => $p->brand?->name,
+                'price' => 'Rp ' . number_format((int) $p->price, 0, ',', '.'),
+                'url'   => route('products.show', $p->slug),
+                'thumb' => ($img = $p->images->first()) ? thumb_url($img->image) : null,
+            ]);
+        $categories = Category::where('is_active', true)->where('name', 'like', $like)->orderBy('name')->take(3)->get()
+            ->map(fn ($c) => ['name' => $c->name, 'url' => route('products.index', ['category' => $c->slug])]);
+        $brands = Brand::where('is_active', true)->where('name', 'like', $like)->orderBy('name')->take(3)->get()
+            ->map(fn ($b) => ['name' => $b->name, 'url' => route('products.index', ['brand' => $b->slug])]);
+
+        return response()->json(['q' => $q, 'products' => $products, 'categories' => $categories, 'brands' => $brands]);
+    }
+
     public function index(Request $request)
     {
-        $query = Product::where('is_active', true)
-            ->with(['category', 'brand', 'images']);
+        $query = $this->withCardStats(Product::where('is_active', true)
+            ->with(['category', 'brand', 'images']));
 
         // Filter kategori
         if ($request->category) {
@@ -77,18 +113,10 @@ class KatalogController extends Controller
         if ($landing) {
             // Foto promosi/penjualan: Admin > Banner > Tampil di "Katalog"
             $promos = Banner::active()->forPlacement('katalog')->orderBy('sort_order')->orderBy('id')->take(6)->get();
-            $withCount = ['products' => fn ($q) => $q->where('is_active', true)];
-            $categoryCards = Category::where('is_active', true)->whereNull('parent_id')
-                ->withCount($withCount)
-                ->with(['children' => fn ($q) => $q->where('is_active', true)->withCount($withCount)])
-                ->orderBy('name')->get()
-                ->each(fn ($c) => $c->products_count += $c->children->sum('products_count'))
-                ->filter(fn ($c) => $c->products_count > 0)
-                ->sortByDesc('products_count')->values()->take(12);
-            $featured = Product::where('is_active', true)->where('is_featured', true)
-                ->with(['category', 'brand', 'images'])->latest()->take(6)->get();
-            $latest = Product::where('is_active', true)
-                ->with(['category', 'brand', 'images'])->latest()->take(10)->get();
+            $store = app(\App\Services\StorefrontService::class);
+            $categoryCards = $store->categoryCards();
+            $featured = $store->featured();
+            $latest = $store->latest();
         }
 
         return view('customer.katalog.index', compact('products', 'categories', 'brands', 'landing', 'categoryCards', 'featured', 'latest', 'promos'));

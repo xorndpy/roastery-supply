@@ -1,6 +1,6 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-qcWhAoyV.css",
+    "file": "assets/app-XE2LaKMJ.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -15,7 +15,7 @@
     "isDynamicEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-D_17CkxY.js",
+    "file": "assets/app-Sy9Wzsdk.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,

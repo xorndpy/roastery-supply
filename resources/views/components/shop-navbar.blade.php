@@ -43,20 +43,23 @@
         </nav>
 
         {{-- Pencarian desktop --}}
-        <form action="{{ route('products.index') }}" method="GET" role="search" class="hidden flex-1 md:block lg:ml-auto lg:max-w-md">
+        <form action="{{ route('products.index') }}" method="GET" role="search" class="relative hidden flex-1 md:block lg:ml-auto lg:max-w-md"
+              x-data="suggest(@js(route('products.suggest')))" x-init="q = @js((string) request('search'))" @click.outside="close()">
             <label for="shop-search" class="sr-only">Cari produk</label>
             <div class="relative">
-                <input id="shop-search" type="search" name="search" value="{{ request('search') }}" placeholder="Cari produk…" autocomplete="off"
+                <input id="shop-search" type="search" name="search" x-ref="input" x-model="q" @input="onInput()" @focus="if (q.trim().length >= 2 && total) open = true" @keydown.arrow-down.prevent="focusFirst()" @keydown.escape="close()"
+                       role="combobox" aria-autocomplete="list" aria-controls="suggest-d" :aria-expanded="open.toString()" placeholder="Cari produk…" autocomplete="off"
                        class="h-10 w-full rounded-full border border-stone-300 bg-stone-50 pl-4 pr-12 text-sm placeholder:text-stone-500 focus:border-copper-500 focus:bg-white focus:ring-4 focus:ring-copper-500/15">
                 <button type="submit" class="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-brand text-white transition hover:bg-brand-dark" aria-label="Cari">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
                 </button>
             </div>
+            <x-search-suggest id="suggest-d" />
         </form>
 
         <div class="ml-auto flex items-center gap-1 md:ml-0 lg:gap-4">
             {{-- Tombol cari (HP): pencarian tidak lagi memakan satu baris permanen di header --}}
-            <button type="button" @click="s = !s; if (s) $nextTick(() => $refs.sm.focus())" :aria-expanded="s.toString()" aria-controls="shop-search-m-wrap"
+            <button type="button" @click="s = !s; if (s) $nextTick(() => document.getElementById('shop-search-m')?.focus())" :aria-expanded="s.toString()" aria-controls="shop-search-m-wrap"
                     class="flex h-11 w-11 items-center justify-center rounded-full text-stone-800 hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500 md:hidden" aria-label="Cari produk">
                 <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
             </button>
@@ -107,10 +110,12 @@
 
     {{-- Pencarian mobile: muncul saat ikon cari ditekan (terbuka otomatis bila sedang mencari) --}}
     <div id="shop-search-m-wrap" x-show="s" x-cloak x-transition.opacity.duration.150ms class="border-t border-stone-100 md:hidden">
-        <form action="{{ route('products.index') }}" method="GET" role="search" class="container-x py-2.5">
+        <form action="{{ route('products.index') }}" method="GET" role="search" class="container-x relative py-2.5"
+              x-data="suggest(@js(route('products.suggest')))" x-init="q = @js((string) request('search'))" @click.outside="close()">
             <label for="shop-search-m" class="sr-only">Cari produk</label>
-            <input x-ref="sm" id="shop-search-m" type="search" name="search" value="{{ request('search') }}" placeholder="Cari produk…" enterkeyhint="search" autocomplete="off"
+            <input x-ref="input" id="shop-search-m" type="search" name="search" x-model="q" @input="onInput()" @keydown.arrow-down.prevent="focusFirst()" @keydown.escape="close()" aria-controls="suggest-m" :aria-expanded="open.toString()" placeholder="Cari produk…" enterkeyhint="search" autocomplete="off"
                    class="h-11 w-full rounded-full border border-stone-300 bg-stone-50 px-4 text-base placeholder:text-stone-500 focus:border-copper-500 focus:ring-4 focus:ring-copper-500/15">
+            <div class="relative"><x-search-suggest id="suggest-m" /></div>
         </form>
     </div>
 

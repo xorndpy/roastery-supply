@@ -72,10 +72,26 @@
 
             <aside class="rounded-xl border border-stone-200 bg-white p-4 sm:p-6 lg:sticky lg:top-24">
                 <h2 class="heading mb-4 text-lg">Ringkasan Pesanan</h2>
+                @php $freeMin = app(\App\Services\ShippingService::class)->freeShippingMin(); @endphp
+                @if($freeMin > 0)
+                    @php $kurang = max(0, $freeMin - (int) $total); $persen = min(100, (int) floor(((int) $total / $freeMin) * 100)); @endphp
+                    <div class="mb-4 rounded-lg border border-copper-100 bg-copper-50 p-3" data-free-min="{{ $freeMin }}">
+                        <p class="flex items-start gap-2 text-sm text-stone-700" data-free-msg role="status" aria-live="polite">
+                            @if($kurang > 0)
+                                <span>Tambah <b class="text-stone-900">Rp {{ number_format($kurang, 0, ',', '.') }}</b> lagi untuk <b class="text-copper-700">gratis ongkir</b>.</span>
+                            @else
+                                <span><b class="text-copper-700">Selamat!</b> Pesanan Anda mendapat <b class="text-stone-900">gratis ongkir</b>.</span>
+                            @endif
+                        </p>
+                        <div class="mt-2 h-2 overflow-hidden rounded-full bg-copper-100" role="progressbar" aria-label="Progres gratis ongkir" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $persen }}" data-free-track>
+                            <div class="h-full rounded-full bg-brand transition-all duration-300" style="width: {{ $persen }}%" data-free-bar></div>
+                        </div>
+                    </div>
+                @endif
                 <div class="flex justify-between py-1.5 text-sm text-stone-500"><span>Subtotal</span><span data-cart-total>Rp {{ number_format($total, 0, ',', '.') }}</span></div>
-                <div class="flex justify-between py-1.5 text-sm text-stone-500"><span>Ongkos kirim</span><span>Dihitung saat checkout</span></div>
+                <div class="flex justify-between py-1.5 text-sm text-stone-500"><span>Ongkos kirim</span><span data-ship-label>{{ ($freeMin ?? 0) > 0 && (int) $total >= ($freeMin ?? 0) ? 'Gratis' : 'Dihitung saat checkout' }}</span></div>
                 <div class="mt-3 flex justify-between border-t border-stone-200 pt-4 text-[17px] font-semibold">
-                    <span>Total</span><span class="text-copper-500" data-cart-total>Rp {{ number_format($total, 0, ',', '.') }}</span>
+                    <span>Total</span><span class="text-copper-700" data-cart-total>Rp {{ number_format($total, 0, ',', '.') }}</span>
                 </div>
                 <a href="{{ route('customer.checkout.index') }}" class="btn btn-primary mt-5 w-full">Lanjut ke Checkout</a>
                 <a href="{{ route('products.index') }}" class="btn btn-outline mt-3 w-full">Lanjut belanja</a>
@@ -93,6 +109,17 @@
 
 @push('scripts')
 <script>
+window.updateFreeShipping = function (total) {
+    const box = document.querySelector('[data-free-min]'); if (!box) return;
+    const min = parseInt(box.dataset.freeMin, 10), left = Math.max(0, min - total), pct = Math.min(100, Math.floor(total / min * 100));
+    const rp = (n) => 'Rp ' + Number(n).toLocaleString('id-ID');
+    box.querySelector('[data-free-msg]').innerHTML = '<span>' + (left > 0
+        ? 'Tambah <b class="text-stone-900">' + rp(left) + '</b> lagi untuk <b class="text-copper-700">gratis ongkir</b>.'
+        : '<b class="text-copper-700">Selamat!</b> Pesanan Anda mendapat <b class="text-stone-900">gratis ongkir</b>.') + '</span>';
+    box.querySelector('[data-free-bar]').style.width = pct + '%';
+    box.querySelector('[data-free-track]').setAttribute('aria-valuenow', pct);
+    const ship = document.querySelector('[data-ship-label]'); if (ship) ship.textContent = left > 0 ? 'Dihitung saat checkout' : 'Gratis';
+};
 function cartLine(cfg) {
     return {
         qty: cfg.qty, max: cfg.max, busy: false, msg: '', timer: null, seq: 0,
@@ -118,6 +145,7 @@ function cartLine(cfg) {
                 if (j.message) this.msg = j.message;
                 document.querySelectorAll('[data-line="' + cfg.id + '"]').forEach(e => e.textContent = j.line_subtotal_label);
                 document.querySelectorAll('[data-cart-total]').forEach(e => e.textContent = j.total_label);
+                if (window.updateFreeShipping) window.updateFreeShipping(j.total);
             } catch (e) { this.msg = 'Koneksi bermasalah. Coba lagi.'; }
             finally { if (mine === this.seq) this.busy = false; }
         },

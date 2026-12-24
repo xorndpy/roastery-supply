@@ -247,7 +247,7 @@
                         </div>
                         <div class="flex items-baseline justify-between gap-3 text-base pt-2">
                             <span class="font-bold">Total</span>
-                            <span class="whitespace-nowrap text-lg font-bold text-copper-500" x-text="rp(total)">Rp {{ number_format($grandTotal, 0, ',', '.') }}</span>
+                            <span class="whitespace-nowrap text-lg font-bold text-copper-700" x-text="rp(total)">Rp {{ number_format($grandTotal, 0, ',', '.') }}</span>
                         </div>
                         @php
                             $ppnRate = app(\App\Services\ProfitLossService::class)->taxRate();

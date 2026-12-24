@@ -77,9 +77,41 @@ Alpine.data('productImages', (initial = [], max = 5, maxMb = 2) => ({
     },
 }));
 
+// Saran pencarian di header toko (autocomplete). Navigasi keyboard: panah bawah/atas pindah antar saran, Esc menutup.
+Alpine.data('suggest', (url) => ({
+    q: '', open: false, items: [], cats: [], brands: [], loading: false, timer: null, ctrl: null,
+    onInput() {
+        clearTimeout(this.timer);
+        if (this.q.trim().length < 2) { this.close(); return; }
+        this.timer = setTimeout(() => this.load(), 180);
+    },
+    async load() {
+        this.ctrl?.abort(); this.ctrl = new AbortController(); this.loading = true;
+        try {
+            const r = await fetch(url + '?q=' + encodeURIComponent(this.q.trim()), { headers: { Accept: 'application/json' }, signal: this.ctrl.signal });
+            const j = await r.json();
+            this.items = j.products; this.cats = j.categories; this.brands = j.brands;
+            this.open = (this.items.length + this.cats.length + this.brands.length) > 0;
+        } catch (e) { if (e.name !== 'AbortError') this.close(); }
+        this.loading = false;
+    },
+    links() { return Array.from(this.$refs.panel?.querySelectorAll('a[data-sug]') ?? []); },
+    focusFirst() { if (this.open) this.links()[0]?.focus(); },
+    step(e, d) {
+        const l = this.links(), i = l.indexOf(document.activeElement), n = i + d;
+        if (n < 0) { this.$refs.input.focus(); return; }
+        if (n < l.length) l[n].focus();
+    },
+    close() { this.open = false; },
+    get total() { return this.items.length + this.cats.length + this.brands.length; },
+}));
+
 // Drawer filter katalog: fokus masuk saat dibuka, terkunci di dalam panel (Tab), kembali ke tombol saat ditutup.
 Alpine.data('filterDrawer', () => ({
     filters: false,
+    // true di layar lebar (sidebar filter aktif); false di HP (laci filter aktif). Mencegah dua set kolom yang sama terkirim bersamaan.
+    lg: matchMedia('(min-width: 1024px)').matches,
+    init() { matchMedia('(min-width: 1024px)').addEventListener('change', (e) => { this.lg = e.matches; if (e.matches && this.filters) this.close(); }); },
     open() {
         this.filters = true;
         document.body.classList.add('overflow-hidden');

@@ -146,6 +146,7 @@ class CartController extends Controller
             'message'             => $message ?? null,
             'line_subtotal_label' => $rp($cart[$id]['price'] * $requested),
             'total_label'         => $rp($total),
+            'total'               => (int) $total,
         ]);
     }
 

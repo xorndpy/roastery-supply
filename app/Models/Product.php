@@ -114,6 +114,15 @@ class Product extends Model
     /**
      * Scope active products.
      */
+    /** Data tambahan kartu produk: rating rata-rata dan jumlah ulasan (yang disetujui), serta jumlah terjual (pesanan selesai). */
+    public function scopeWithCardStats(Builder $query): Builder
+    {
+        return $query
+            ->withAvg(['reviews as rating_avg' => fn ($r) => $r->where('is_approved', true)], 'rating')
+            ->withCount(['reviews as rating_count' => fn ($r) => $r->where('is_approved', true)])
+            ->withSum(['orderItems as sold_qty' => fn ($o) => $o->whereHas('order', fn ($x) => $x->where('status', 'selesai'))], 'quantity');
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);

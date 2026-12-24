@@ -45,14 +45,7 @@
 @endpush
 
 @section('content')
-{{-- Banner --}}
-<div class="relative flex h-40 items-center justify-center overflow-hidden bg-stone-800 sm:h-56">
-    @if($banner)<img src="{{ $banner }}" alt="" class="absolute inset-0 h-full w-full object-cover">@endif
-    <div class="absolute inset-0 bg-black/45"></div>
-    <div class="relative text-2xl font-extrabold uppercase tracking-[0.2em] text-white sm:text-4xl" style="text-shadow:0 2px 8px rgba(0,0,0,.45)">Detail Product</div>
-</div>
-
-<div class="container-x py-8 sm:py-10">
+<div class="container-x pb-10 pt-5 sm:pb-14 sm:pt-6">
     @php
         $prev = url()->previous();
         $okPrev = parse_url($prev, PHP_URL_HOST) === request()->getHost()
@@ -61,10 +54,18 @@
         $backUrl = $okPrev ? $prev : route('products.index');
         $backLabel = (!$okPrev || rtrim(strtok($prev, '?'), '/') === rtrim(route('products.index'), '/')) ? 'Kembali ke daftar produk' : 'Kembali';
     @endphp
-    <a href="{{ $backUrl }}" class="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-stone-600 transition hover:text-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500">
-        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
-        {{ $backLabel }}
-    </a>
+    @php
+        $cat = $product->category; $parent = $cat?->parent_id ? \App\Models\Category::find($cat->parent_id) : null;
+    @endphp
+    <nav aria-label="Breadcrumb" class="mb-5 text-xs text-stone-500">
+        <ol class="flex flex-wrap items-center gap-1.5">
+            <li><a href="{{ route('home') }}" class="hover:text-stone-900 hover:underline">Beranda</a></li><li aria-hidden="true">›</li>
+            <li><a href="{{ route('products.index') }}" class="hover:text-stone-900 hover:underline">Katalog</a></li>
+            @if($parent)<li aria-hidden="true">›</li><li><a href="{{ route('products.index', ['category' => $parent->slug]) }}" class="hover:text-stone-900 hover:underline">{{ $parent->name }}</a></li>@endif
+            @if($cat)<li aria-hidden="true">›</li><li><a href="{{ route('products.index', ['category' => $cat->slug]) }}" class="hover:text-stone-900 hover:underline">{{ $cat->name }}</a></li>@endif
+            <li aria-hidden="true">›</li><li aria-current="page" class="max-w-[16rem] truncate font-medium text-stone-800 sm:max-w-md">{{ $product->name }}</li>
+        </ol>
+    </nav>
     @if(session('success'))<div class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{{ session('success') }}</div>@endif
     @if(session('error'))<div class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{{ session('error') }}</div>@endif
 
@@ -77,10 +78,24 @@
          }"
          x-init="window.track && window.track('view_item', { id: pid, name: pname, value: price })">
 
+        {{-- Bar beli menempel di bawah layar (HP) --}}
+        @if(!$soldOut)
+            <div class="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 px-4 pt-3 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] backdrop-blur md:hidden" style="padding-bottom:max(.75rem, env(safe-area-inset-bottom))">
+                <div class="flex items-center gap-3">
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[11px] text-stone-500">Total</p>
+                        <p class="truncate text-base font-bold text-stone-900" x-text="'Rp ' + (price * qty).toLocaleString('id-ID')"></p>
+                    </div>
+                    <button type="submit" form="cart-form" class="btn btn-primary shrink-0 !px-6">Tambah ke Keranjang</button>
+                </div>
+            </div>
+            <style>@media (max-width: 767px) { [data-chat-fab] { bottom: calc(5.5rem + env(safe-area-inset-bottom)) !important; } body { padding-bottom: 5rem; } }</style>
+        @endif
+
         {{-- Galeri --}}
         <div class="md:sticky md:top-24 md:self-start">
             <div class="relative aspect-[16/11] overflow-hidden rounded-2xl bg-white shadow-md ring-1 ring-stone-100">
-                <template x-if="img"><img :src="img" alt="{{ $product->name }}" class="h-full w-full object-contain p-4"></template>
+                <template x-if="img"><img :src="img" alt="{{ $product->name }}" class="h-full w-full object-contain p-4 mix-blend-multiply"></template>
                 @if($imgs->isEmpty())<div class="flex h-full items-center justify-center text-sm text-stone-400">Foto produk</div>@endif
 
                 @if($imgs->count() > 1)
@@ -138,6 +153,13 @@
                     {{ $soldOut ? 'Stok habis' : 'Stok tersedia (' . $product->stock . ')' }}@if($product->sku) · SKU {{ $product->sku }}@endif
                 </div>
             </div>
+            @php $freeMin = app(\App\Services\ShippingService::class)->freeShippingMin(); @endphp
+            @if($freeMin > 0)
+                <p class="mt-2 flex items-center gap-2 text-[13px] text-stone-600">
+                    <svg class="h-4 w-4 shrink-0 text-copper-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM17 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>
+                    Gratis ongkir untuk belanja min. <b class="text-stone-900">Rp {{ number_format($freeMin, 0, ',', '.') }}</b>
+                </p>
+            @endif
 
             @if($product->description || !empty($product->specs))
                 <div class="mt-4 rounded-xl border border-stone-200 bg-white p-4 text-[12.5px] leading-relaxed text-slate-500 shadow-sm">
@@ -181,10 +203,22 @@
                     <p x-show="msg" x-cloak x-text="msg" role="status" class="mt-2 text-[13px] text-red-600"></p>
                 </div>
 
-                <button type="submit" @disabled($soldOut) class="mt-4 w-full rounded-xl bg-slate-900 py-3.5 text-sm font-bold text-white shadow-lg transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50">
+                <button type="submit" @disabled($soldOut) class="mt-4 w-full rounded-xl bg-brand py-3.5 text-sm font-bold text-white shadow-lg transition hover:bg-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
                     {{ $soldOut ? 'Stok Habis' : 'Tambah ke Keranjang' }}
                 </button>
             </form>
+
+            <label class="mt-3 flex min-h-6 cursor-pointer items-center gap-2 text-sm text-stone-700 hover:text-stone-900">
+                <input type="checkbox" data-compare-url="{{ route('compare.toggle', $product->slug) }}" aria-label="Bandingkan {{ $product->name }}"
+                       @checked(in_array($product->id, array_map('intval', (array) session('compare', [])), true)) onchange="window.toggleCompare(this)"
+                       class="h-4 w-4 rounded border-stone-300 text-copper-600 focus:ring-copper-500">
+                Bandingkan dengan produk lain
+            </label>
+            <ul class="mt-4 grid gap-2 rounded-xl border border-stone-200 bg-white p-3 text-[13px] text-stone-700">
+                <li class="flex items-center gap-2"><svg class="h-4 w-4 shrink-0 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>@if((int) $product->warranty_months > 0)Garansi {{ (int) $product->warranty_months }} bulan @else Garansi resmi @endif</li>
+                <li class="flex items-center gap-2"><svg class="h-4 w-4 shrink-0 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Retur dapat diajukan dari akun Anda</li>
+                <li class="flex items-center gap-2"><svg class="h-4 w-4 shrink-0 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Ongkos kirim dihitung otomatis sesuai alamat</li>
+            </ul>
 
             @if($wa)
                 <div class="mt-3">

@@ -10,8 +10,8 @@
     .ctoast-x { flex: none; border: 0; background: transparent; color: #78716c; font-size: 18px; line-height: 1; cursor: pointer; padding: 0 2px; }
     .ctoast-a { display: flex; gap: 8px; margin-top: 12px; }
     .ctoast-a a, .ctoast-a button { flex: 1; text-align: center; padding: 9px 10px; border-radius: 10px; font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .ctoast-p { background: #4a2f21; color: #fff; border: 1px solid #4a2f21; }
-    .ctoast-s { background: #fff; color: #4a2f21; border: 1px solid #d6c3b6; }
+    .ctoast-p { background: rgb(var(--brand)); color: #fff; border: 1px solid rgb(var(--brand)); }
+    .ctoast-s { background: #fff; color: rgb(var(--brand)); border: 1px solid rgb(var(--stone-300)); }
     .ctoast a:focus-visible, .ctoast button:focus-visible { outline: 2px solid #a8643a; outline-offset: 2px; }
 </style>
 <div class="ctoast" id="ctoast" role="status" aria-live="polite">

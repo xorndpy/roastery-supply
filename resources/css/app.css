@@ -3,6 +3,68 @@
 @tailwind utilities;
 
 @layer base {
+    /* Palet warna lewat CSS variable (format "R G B"). :root = palet lama (admin tetap sama).
+       .shop-site = palet toko online (katalog, keranjang, checkout, akun; BUKAN Beranda/profil): latar netral terang, aksen oranye sebagai warna aksi.
+       Mau kembali ke nuansa coklat di toko? Hapus blok .shop-site di bawah ini. */
+    :root {
+    --brand: 74 47 33;
+    --brand-dark: 53 32 15;
+    --brand-soft: 239 230 220;
+    --ink: 38 24 15;
+    --copper-50: 251 243 236;
+    --copper-100: 244 227 211;
+    --copper-200: 236 208 176;
+    --copper-300: 217 169 122;
+    --copper-400: 196 134 85;
+    --copper-500: 168 100 58;
+    --copper-600: 143 82 48;
+    --copper-700: 115 64 39;
+    --copper-800: 90 50 31;
+    --copper-900: 64 34 22;
+    --copper-950: 36 21 14;
+    --stone-50: 250 247 243;
+    --stone-100: 243 236 228;
+    --stone-200: 230 221 211;
+    --stone-300: 211 198 185;
+    --stone-400: 168 153 139;
+    --stone-500: 122 106 93;
+    --stone-600: 95 80 70;
+    --stone-700: 74 61 53;
+    --stone-800: 51 40 31;
+    --stone-900: 36 26 20;
+    --stone-950: 23 16 12;
+    }
+    .shop-site {
+    --brand: 194 65 12;
+    --brand-dark: 154 52 18;
+    --brand-soft: 255 237 213;
+    --ink: 24 24 27;
+    --copper-50: 255 247 237;
+    --copper-100: 255 237 213;
+    --copper-200: 254 215 170;
+    --copper-300: 253 186 116;
+    --copper-400: 251 146 60;
+    --copper-500: 249 115 22;
+    --copper-600: 234 88 12;
+    --copper-700: 194 65 12;
+    --copper-800: 154 52 18;
+    --copper-900: 124 45 18;
+    --copper-950: 67 20 7;
+    --stone-50: 247 247 248;
+    --stone-100: 240 240 242;
+    --stone-200: 228 228 231;
+    --stone-300: 209 209 214;
+    --stone-400: 161 161 170;
+    --stone-500: 113 113 122;
+    --stone-600: 82 82 91;
+    --stone-700: 63 63 70;
+    --stone-800: 39 39 42;
+    --stone-900: 24 24 27;
+    --stone-950: 9 9 11;
+    }
+}
+
+@layer base {
     [x-cloak] { display: none !important; }
     html { -webkit-font-smoothing: antialiased; }
     /* Toko: elemen dekoratif/slider yang melebar tidak boleh membuat halaman bisa di-zoom-out atau geser ke samping.
@@ -21,6 +83,7 @@
     .btn-ghost-light { @apply border border-white/40 text-white hover:bg-white/10; }
 
     .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.14em] text-copper-500; }
+    .shop-site .eyebrow { @apply text-copper-700; }
     .heading { @apply font-display font-semibold tracking-tight; }
 
     .field { @apply h-11 w-full rounded-md border-stone-300 bg-white px-3 text-sm focus:border-copper-500 focus:ring-copper-500; }

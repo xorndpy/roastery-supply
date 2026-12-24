@@ -7,23 +7,23 @@
 
 @if($show)
 <section class="container-x pb-4 pt-6 sm:pt-10" aria-labelledby="flash-title" x-data="flashTimer({{ $show['ends_at']->timestamp * 1000 }}, {{ now()->timestamp * 1000 }})" x-init="start()">
-    <div class="rounded-2xl bg-[#2b1c14] p-4 text-white sm:rounded-3xl sm:p-7">
+    <div class="rounded-2xl bg-gradient-to-br from-[#c2410c] to-[#b91c1c] p-4 text-white sm:rounded-3xl sm:p-7">
         {{-- HP: [Flash Sale ........ Lihat semua] lalu timer di baris kedua. Desktop: satu baris (judul, timer, Lihat semua di kanan). --}}
         <div class="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2.5 sm:mb-5">
             <h2 id="flash-title" class="order-1 text-lg font-bold sm:text-2xl">Flash Sale</h2>
-            <a href="{{ route('products.index', ['flash' => 1]) }}" class="order-2 ml-auto inline-flex min-h-10 items-center rounded-full border border-copper-200/40 px-4 text-sm text-copper-100 transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-200 sm:order-3">Lihat semua</a>
+            <a href="{{ route('products.index', ['flash' => 1]) }}" class="order-2 ml-auto inline-flex min-h-10 items-center rounded-full border border-white/50 px-4 text-sm text-white transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-200 sm:order-3">Lihat semua</a>
             <div class="order-3 flex basis-full items-center gap-2 sm:order-2 sm:basis-auto" role="timer" aria-label="Sisa waktu promo">
-                <span class="text-xs text-copper-200/80">Berakhir dalam</span>
-                <span x-show="d > 0" x-cloak class="text-sm font-semibold text-copper-200" x-text="d + ' hari'"></span>
-                <span class="flex items-center gap-1 font-bold tabular-nums text-[#2b1c14]">
-                    <span class="min-w-8 rounded-lg bg-[#f3e3cf] px-1.5 py-1 text-center text-sm" x-text="h">--</span><span class="text-copper-200">:</span>
-                    <span class="min-w-8 rounded-lg bg-[#f3e3cf] px-1.5 py-1 text-center text-sm" x-text="m">--</span><span class="text-copper-200">:</span>
-                    <span class="min-w-8 rounded-lg bg-[#f3e3cf] px-1.5 py-1 text-center text-sm" x-text="s">--</span>
+                <span class="text-xs text-white/90">Berakhir dalam</span>
+                <span x-show="d > 0" x-cloak class="text-sm font-semibold text-white" x-text="d + ' hari'"></span>
+                <span class="flex items-center gap-1 font-bold tabular-nums text-stone-900">
+                    <span class="min-w-8 rounded-lg bg-white px-1.5 py-1 text-center text-sm" x-text="h">--</span><span class="text-white">:</span>
+                    <span class="min-w-8 rounded-lg bg-white px-1.5 py-1 text-center text-sm" x-text="m">--</span><span class="text-white">:</span>
+                    <span class="min-w-8 rounded-lg bg-white px-1.5 py-1 text-center text-sm" x-text="s">--</span>
                 </span>
             </div>
         </div>
 
-        @if($show['name'])<p class="mb-3 truncate text-sm text-copper-100/80 sm:mb-4">{{ $show['name'] }}</p>@endif
+        @if($show['name'])<p class="mb-3 truncate text-sm text-white/80 sm:mb-4">{{ $show['name'] }}</p>@endif
 
         <div class="grid grid-cols-2 gap-2.5 sm:-mx-1 sm:flex sm:snap-x sm:gap-4 sm:overflow-x-auto sm:px-1 sm:pb-2">
             @foreach($items as $item)
@@ -45,7 +45,7 @@
                         @if($out)
                             <span class="absolute inset-0 grid place-items-center bg-white/70 text-sm font-semibold text-stone-700">Habis</span>
                         @elseif($left <= 5)
-                            <span class="absolute bottom-2 left-2 rounded-full bg-[#2b1c14] px-2 py-0.5 text-[11px] text-copper-200 sm:bottom-3 sm:left-3">Tinggal {{ $left }}</span>
+                            <span class="absolute bottom-2 left-2 rounded-full bg-stone-900 px-2 py-0.5 text-[11px] text-white sm:bottom-3 sm:left-3">Tinggal {{ $left }}</span>
                         @endif
                     </div>
                     <div class="flex flex-1 flex-col p-3 sm:p-4">
