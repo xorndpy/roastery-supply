@@ -528,3 +528,12 @@
 
 /* panah buka/tutup untuk <details> di admin */
 .admin-ui details[open] > summary .chev { transform: rotate(180deg); }
+
+/* Teks berjalan (x-ticker) */
+.ticker { overflow: hidden; }
+.ticker-track { display: flex; width: max-content; animation: ticker 30s linear infinite; }
+.ticker:hover .ticker-track { animation-play-state: paused; }
+.ticker-list { display: flex; flex-shrink: 0; justify-content: space-around; min-width: 100vw; }
+.ticker-list li { white-space: nowrap; padding: 0 2rem; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; } }

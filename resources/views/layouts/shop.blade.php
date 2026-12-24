@@ -18,6 +18,7 @@
 <body class="shop-ui shop-site min-h-screen bg-stone-50 font-sans text-stone-900 antialiased">
     <x-info-bar />
     <x-shop-navbar />
+    <x-ticker />
 
     <main>
         @yield('content')

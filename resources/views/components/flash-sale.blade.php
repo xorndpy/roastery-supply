@@ -8,9 +8,27 @@
 @if($show)
 <section class="container-x pb-4 pt-6 sm:pt-10" aria-labelledby="flash-title" x-data="flashTimer({{ $show['ends_at']->timestamp * 1000 }}, {{ now()->timestamp * 1000 }})" x-init="start()">
     <div class="rounded-2xl bg-gradient-to-br from-[#c2410c] to-[#b91c1c] p-4 text-white sm:rounded-3xl sm:p-7">
+        <div class="lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-center lg:gap-6">
+        {{-- Gambar flash sale (SVG, desktop saja) --}}
+        @if(!empty($site['flash_sale_image']))
+            <img src="{{ media_url($site['flash_sale_image']) }}" alt="" class="hidden aspect-[13/14] w-full object-contain lg:block">
+        @else
+        <svg class="hidden w-full lg:block" viewBox="0 0 260 280" aria-hidden="true">
+            <circle cx="130" cy="140" r="118" fill="#fff" opacity=".1"/>
+            <circle cx="130" cy="140" r="90" fill="#fff" opacity=".1"/>
+            <path class="motion-safe:animate-pulse" d="M158 12 62 152h58l-22 116 104-154h-60z" fill="#fde047" stroke="#7c2d12" stroke-width="6" stroke-linejoin="round"/>
+            <g transform="rotate(-8 130 140)" font-family="Inter, sans-serif" font-weight="900" font-style="italic" text-anchor="middle" stroke="#7c2d12" stroke-width="10" stroke-linejoin="round" paint-order="stroke">
+                <text x="122" y="128" font-size="64" fill="#fff">FLASH</text>
+                <text x="140" y="190" font-size="72" fill="#fff">SALE</text>
+            </g>
+            <rect x="55" y="224" width="150" height="34" rx="17" fill="#fff"/>
+            <text x="130" y="246" text-anchor="middle" font-size="15" font-weight="700" fill="#9a3412">Diskon s/d {{ collect($items)->max(fn ($i) => $i->discountPercent()) }}%</text>
+        </svg>
+        @endif
+        <div class="min-w-0">
         {{-- HP: [Flash Sale ........ Lihat semua] lalu timer di baris kedua. Desktop: satu baris (judul, timer, Lihat semua di kanan). --}}
         <div class="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2.5 sm:mb-5">
-            <h2 id="flash-title" class="order-1 text-lg font-bold sm:text-2xl">Flash Sale</h2>
+            <h2 id="flash-title" class="order-1 text-lg font-bold sm:text-2xl lg:sr-only">Flash Sale</h2>
             <a href="{{ route('products.index', ['flash' => 1]) }}" class="order-2 ml-auto inline-flex min-h-10 items-center rounded-full border border-white/50 px-4 text-sm text-white transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-200 sm:order-3">Lihat semua</a>
             <div class="order-3 flex basis-full items-center gap-2 sm:order-2 sm:basis-auto" role="timer" aria-label="Sisa waktu promo">
                 <span class="text-xs text-white/90">Berakhir dalam</span>
@@ -62,6 +80,8 @@
                     </div>
                 </a>
             @endforeach
+        </div>
+        </div>
         </div>
     </div>
 </section>

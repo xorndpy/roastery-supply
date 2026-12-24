@@ -11,10 +11,12 @@
     @if($promos->isNotEmpty())
         <section class="relative isolate overflow-hidden" aria-label="Promo"
                  @if($multiPromo)
-                     x-data="{ i: 0, n: {{ $promos->count() }}, timer: null,
+                     x-data="{ i: 0, n: {{ $promos->count() }}, timer: null, x: 0,
                                play() { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) this.timer = setInterval(() => { this.i = (this.i + 1) % this.n }, 6000) },
                                stop() { clearInterval(this.timer) } }"
-                     x-init="play()" @mouseenter="stop()" @mouseleave="stop(); play()"
+                     x-init="play()" @touchstart.passive="x = $event.touches[0].clientX; stop()"
+                     @touchend.passive="const d = $event.changedTouches[0].clientX - x; if (Math.abs(d) > 40) i = (i + (d < 0 ? 1 : n - 1)) % n; play()"
+                     @mouseenter="stop()" @mouseleave="stop(); play()"
                  @endif>
             <h1 class="sr-only">Katalog produk {{ $site['site_name'] }}</h1>
             {{-- Pembungkus: lebar banner dibatasi 1920px (= 720px x 8/3) dan diletakkan di tengah. Tanpa ini, di layar lebar (>1920px)
@@ -22,16 +24,14 @@
                  Sisi kiri-kanan sengaja transparan (ikut warna latar halaman); warna gelap hanya di belakang banner agar transisi antar slide tetap halus. --}}
             <div class="relative mx-auto w-full bg-ink" style="max-width:1920px">
             {{-- HP & tablet: tinggi mengikuti rasio asli banner (teks di banner tidak terpotong). Desktop: rasio tetap 8:3. --}}
-            <div class="grid lg:aspect-[8/3] lg:max-h-[720px] lg:overflow-hidden">
+            <div class="overflow-hidden lg:aspect-[8/3] lg:max-h-[720px]">
+            <div class="flex h-full transition-transform duration-500 ease-out motion-reduce:transition-none" @if($multiPromo) :style="`transform: translateX(-${i * 100}%)`" @endif>
                 @foreach($promos as $k => $promo)
                     @php
                         $promoImg = '<img src="' . e(media_url($promo->image)) . '" alt="' . e($promo->title) . '" class="block h-auto w-full lg:h-full lg:object-cover"' . ($k === 0 ? ' fetchpriority="high"' : ' loading="lazy"') . '>';
                     @endphp
-                    <div class="col-start-1 row-start-1 transition-opacity duration-700 {{ $k === 0 ? '' : 'pointer-events-none opacity-0' }}"
-                         @if($multiPromo)
-                             @if($k === 0) :class="{ 'pointer-events-none opacity-0': i !== 0 }" @else :class="{ 'pointer-events-auto opacity-100': i === {{ $k }} }" @endif
-                             :aria-hidden="i !== {{ $k }}"
-                         @endif>
+                    <div class="w-full shrink-0"
+                         @if($multiPromo) :aria-hidden="i !== {{ $k }}" @endif>
                         @if($promo->link)
                             <a href="{{ $promo->link }}" class="block h-full w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-copper-500" @if($multiPromo) :tabindex="i === {{ $k }} ? 0 : -1" @endif>{!! $promoImg !!}</a>
                         @else
@@ -39,6 +39,7 @@
                         @endif
                     </div>
                 @endforeach
+            </div>
             </div>
 
             @if($multiPromo)
