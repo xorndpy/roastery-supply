@@ -34,6 +34,13 @@
             </div>
         @endif
     </a>
+        @php $liked = in_array($product->id, \App\Support\ProductCookie::ids('wishlist')); @endphp
+        <form method="POST" action="{{ route('wishlist.toggle', $product->slug) }}" class="absolute right-2 top-2">
+            @csrf
+            <button type="submit" aria-pressed="{{ $liked ? 'true' : 'false' }}" aria-label="Wishlist" class="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow {{ $liked ? 'text-red-600' : 'text-stone-500' }}">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="{{ $liked ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20S4 15 4 9a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z"/></svg>
+            </button>
+        </form>
     </div>
 
     <div class="flex flex-1 flex-col border-t border-stone-100 p-3 sm:p-4">

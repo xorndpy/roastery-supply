@@ -25,6 +25,7 @@
     </main>
 
     <x-footer />
+    @unless(request()->routeIs('products.show', 'customer.cart.*', '*checkout*'))<x-bottom-nav />@endunless
     <x-chat-widget />
     <x-cart-toast />
     <x-compare-bar />

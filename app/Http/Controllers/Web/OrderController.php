@@ -34,6 +34,39 @@ class OrderController extends Controller
     /**
      * Detail pesanan.
      */
+    /** Beli lagi: masukkan kembali item pesanan ke keranjang dengan harga & stok terkini. */
+    public function reorder($orderNumber)
+    {
+        $order = $this->findOwn($orderNumber, ['items.product.images', 'items.product.variants']);
+        $cart = session()->get('cart', []);
+        $added = 0;
+
+        foreach ($order->items as $item) {
+            $product = $item->product;
+            if (!$product || !$product->is_active || $product->stock < 1) {
+                continue;
+            }
+            $variant = $product->variants->firstWhere('id', $item->variant_id) ?? $product->variants->first();
+            $cart[$product->id] = [
+                'id' => $product->id,
+                'name' => $variant ? "{$product->name} ({$variant->type}: {$variant->name})" : $product->name,
+                'slug' => $product->slug,
+                'sku' => $product->sku,
+                'weight' => (int) $product->weight,
+                'price' => $product->currentPrice(),
+                'variant_id' => $variant?->id,
+                'quantity' => min($product->stock, max($cart[$product->id]['quantity'] ?? 0, $item->quantity)),
+                'image' => $product->images->first()->image ?? null,
+                'stock' => $product->stock,
+            ];
+            $added++;
+        }
+        session()->put('cart', $cart);
+
+        return redirect()->route('customer.cart.index')
+            ->with($added ? 'success' : 'error', $added ? 'Produk dimasukkan ke keranjang. Cek jumlah dan harga terbaru.' : 'Produk pada pesanan ini sedang tidak tersedia.');
+    }
+
     public function show($orderNumber)
     {
         $order = $this->findOwn($orderNumber, ['items.product', 'payment', 'shipment', 'return', 'testimonial']);

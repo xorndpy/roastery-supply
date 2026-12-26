@@ -537,3 +537,10 @@
 .ticker-list li { white-space: nowrap; padding: 0 2rem; }
 @keyframes ticker { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; } }
+
+/* Ruang untuk navigasi bawah (x-bottom-nav) di HP/tablet */
+@media (max-width: 1023px) {
+    .shop-site:has(.bottom-nav) { padding-bottom: 3.75rem; }
+    .shop-site:has(.bottom-nav) .fixed.right-4 { margin-bottom: 3.75rem; }
+    .shop-site:has(.bottom-nav) .fixed.bottom-4 { bottom: 5rem; }
+}

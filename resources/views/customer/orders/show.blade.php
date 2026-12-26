@@ -337,6 +337,13 @@
         </div>
     @endif
 
+    @if(in_array($order->status, ['selesai', 'dibatalkan']))
+        <form method="POST" action="{{ route('customer.orders.reorder', $order->order_number) }}" class="mb-6">
+            @csrf
+            <button type="submit" class="btn btn-primary w-full">Beli Lagi</button>
+        </form>
+    @endif
+
     @if($order->status === 'dikirim')
         <form method="POST" action="{{ route('customer.orders.received', $order->order_number) }}" class="mb-6">
             @csrf

@@ -106,7 +106,7 @@ class KatalogController extends Controller
 
         // Beranda toko (tanpa filter, halaman 1): hero kategori + terbaru + sorotan.
         $landing = !array_filter($request->except('page', 'sort')) && (int) $request->query('page', 1) <= 1;
-        $categoryCards = collect();
+        $categoryCards = app(\App\Services\StorefrontService::class)->categoryCards();
         $featured = collect();
         $latest = collect();
         $promos = collect();
@@ -114,7 +114,6 @@ class KatalogController extends Controller
             // Foto promosi/penjualan: Admin > Banner > Tampil di "Katalog"
             $promos = Banner::active()->forPlacement('katalog')->orderBy('sort_order')->orderBy('id')->take(6)->get();
             $store = app(\App\Services\StorefrontService::class);
-            $categoryCards = $store->categoryCards();
             $featured = $store->featured();
             $latest = $store->latest();
         }
@@ -138,6 +137,10 @@ class KatalogController extends Controller
             ->with(['category', 'brand', 'images', 'variants'])
             ->firstOrFail();
 
+        $seen = \App\Support\ProductCookie::ids('recent');
+        $recent = \App\Support\ProductCookie::products(array_values(array_diff($seen, [$product->id])));
+        \App\Support\ProductCookie::put('recent', array_values(array_unique(array_merge([$product->id], $seen))), 8);
+
         // Produk terkait (kategori sama)
         $relatedProducts = Product::where('is_active', true)
             ->where('category_id', $product->category_id)
@@ -158,6 +161,6 @@ class KatalogController extends Controller
             $canReview = $bought && !$already;
         }
 
-        return view('customer.katalog.show', compact('product', 'relatedProducts', 'reviews', 'reviewCount', 'reviewAvg', 'canReview'));
+        return view('customer.katalog.show', compact('product', 'relatedProducts', 'reviews', 'reviewCount', 'reviewAvg', 'canReview', 'recent'));
     }
 }

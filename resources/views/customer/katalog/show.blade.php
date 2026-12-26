@@ -86,7 +86,8 @@
                         <p class="text-[11px] text-stone-500">Total</p>
                         <p class="truncate text-base font-bold text-stone-900" x-text="'Rp ' + (price * qty).toLocaleString('id-ID')"></p>
                     </div>
-                    <button type="submit" form="cart-form" class="btn btn-primary shrink-0 !px-6">Tambah ke Keranjang</button>
+                    <button type="submit" form="cart-form" class="btn btn-outline shrink-0 !px-3" aria-label="Tambah ke Keranjang">+ Keranjang</button>
+                    <button type="submit" form="cart-form" name="buy_now" value="1" class="btn btn-primary shrink-0 !px-4">Beli</button>
                 </div>
             </div>
             <style>@media (max-width: 767px) { [data-chat-fab] { bottom: calc(5.5rem + env(safe-area-inset-bottom)) !important; } body { padding-bottom: 5rem; } }</style>
@@ -206,6 +207,9 @@
                 <button type="submit" @disabled($soldOut) class="mt-4 w-full rounded-xl bg-brand py-3.5 text-sm font-bold text-white shadow-lg transition hover:bg-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
                     {{ $soldOut ? 'Stok Habis' : 'Tambah ke Keranjang' }}
                 </button>
+                @unless($soldOut)
+                    <button type="submit" name="buy_now" value="1" class="btn btn-outline mt-2 w-full !py-3">Beli Sekarang</button>
+                @endunless
             </form>
 
             <label class="mt-3 flex min-h-6 cursor-pointer items-center gap-2 text-sm text-stone-700 hover:text-stone-900">
@@ -275,4 +279,5 @@
         </section>
     @endif
 </div>
+<x-product-rail id="dilihat" title="Terakhir Dilihat" :products="$recent" />
 @endsection

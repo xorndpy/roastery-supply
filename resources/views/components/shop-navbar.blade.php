@@ -64,6 +64,9 @@
                 <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
             </button>
 
+            <a href="{{ route('wishlist.index') }}" aria-label="Wishlist" class="hidden h-11 w-11 items-center justify-center rounded-full text-stone-800 hover:text-copper-700 lg:flex">
+                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 20S4 15 4 9a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z"/></svg>
+            </a>
             <a href="{{ route('customer.cart.index') }}" class="relative flex h-11 w-11 items-center justify-center rounded-full text-stone-800 hover:text-copper-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500 lg:h-auto lg:w-auto" aria-label="Keranjang belanja{{ $cartCount > 0 ? ', ' . $cartCount . ' item' : '' }}">
                 <svg class="h-[24px] w-[24px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20 8H6.2"/><circle cx="9.5" cy="19.5" r="1.2"/><circle cx="17" cy="19.5" r="1.2"/>

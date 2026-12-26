@@ -72,11 +72,18 @@
         </section>
     @endif
 
-    <x-usp-strip />
-    <x-category-strip :cards="$categoryCards" />
-    <x-flash-sale />
-    <x-product-rail id="terbaru" title="Produk Terbaru" :products="$latest" href="#semua" />
-    <x-product-rail id="unggulan" title="Produk Unggulan" :products="$featured" />
+    <div x-data="{ tab: 'semua' }">
+        <div class="container-x flex gap-2 overflow-x-auto pt-4">
+            @foreach(['semua' => 'Semua', 'promo' => 'Promo', 'baru' => 'Produk Baru', 'unggulan' => 'Unggulan'] as $key => $label)
+                <button type="button" @click="tab = '{{ $key }}'" :class="tab === '{{ $key }}' ? 'bg-copper-600 text-white' : 'bg-white text-stone-700'" class="shrink-0 rounded-lg border border-stone-200 px-4 py-2 text-sm font-semibold">{{ $label }}</button>
+            @endforeach
+        </div>
+        <div x-show="tab === 'semua'"><x-shop-shortcuts /><x-usp-strip /><x-category-strip :cards="$categoryCards" /></div>
+        <div x-show="tab === 'semua' || tab === 'promo'"><x-voucher-strip /><x-flash-sale /></div>
+        <div x-show="tab === 'semua' || tab === 'baru'"><x-product-rail id="terbaru" title="Produk Terbaru" :products="$latest" href="#semua" /></div>
+        <div x-show="tab === 'semua' || tab === 'unggulan'"><x-product-rail id="unggulan" title="Produk Unggulan" :products="$featured" /></div>
+        <x-product-rail id="dilihat" title="Terakhir Dilihat" :products="\App\Support\ProductCookie::products(\App\Support\ProductCookie::ids('recent'))" />
+    </div>
 @else
     @php
         $curSlug = request('category');
@@ -113,6 +120,7 @@
             @endif
         </div>
     </div>
+    <x-category-strip :cards="$categoryCards" />
 @endif
 
 {{-- SEMUA PRODUK --}}

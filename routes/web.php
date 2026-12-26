@@ -88,6 +88,8 @@ Route::get('/merek', [KatalogController::class, 'brands'])->name('products.brand
 Route::get('/bandingkan', [\App\Http\Controllers\Web\CompareController::class, 'index'])->name('compare.index');
 Route::post('/bandingkan/{slug}', [\App\Http\Controllers\Web\CompareController::class, 'toggle'])->middleware('throttle:60,1')->name('compare.toggle');
 Route::delete('/bandingkan', [\App\Http\Controllers\Web\CompareController::class, 'clear'])->name('compare.clear');
+Route::get('/wishlist', [\App\Http\Controllers\Web\WishlistController::class, 'index'])->name('wishlist.index');
+Route::post('/wishlist/{slug}', [\App\Http\Controllers\Web\WishlistController::class, 'toggle'])->middleware('throttle:60,1')->name('wishlist.toggle');
 Route::get('/produk/{slug}', [KatalogController::class, 'show'])->name('products.show');
 Route::post('/produk/{slug}/penawaran', [\App\Http\Controllers\Web\QuoteController::class, 'store'])->middleware('throttle:5,10')->name('products.quote');
 Route::post('/produk/{slug}/ulasan', [\App\Http\Controllers\Web\ReviewController::class, 'store'])->middleware(['auth', 'throttle:10,1'])->name('products.review');
@@ -155,6 +157,7 @@ Route::prefix('customer')
         Route::prefix('orders')->as('orders.')->group(function () {
             Route::get('/', [CustomerOrderController::class, 'index'])->name('index');
             Route::get('/{orderNumber}', [CustomerOrderController::class, 'show'])->name('show');
+            Route::post('/{orderNumber}/reorder', [CustomerOrderController::class, 'reorder'])->middleware('throttle:20,1')->name('reorder');
             Route::post('/{orderNumber}/pay', [CustomerOrderController::class, 'pay'])->name('pay');
             Route::post('/{orderNumber}/pay-online', [OnlinePaymentController::class, 'start'])->middleware('throttle:20,1')->name('pay-online');
             Route::get('/{orderNumber}/payment-status', [OnlinePaymentController::class, 'status'])->middleware('throttle:90,1')->name('payment-status');
