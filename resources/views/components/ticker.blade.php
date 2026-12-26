@@ -10,11 +10,11 @@
     }
 @endphp
 @if($items->isNotEmpty())
-    <div class="ticker bg-copper-600 py-2 text-[13px] font-semibold text-white">
+    <div class="ticker border-b border-stone-200 bg-white py-2 text-[13px] font-medium text-stone-800">
         <div class="ticker-track">
             @foreach([false, true] as $copy)
                 <ul class="ticker-list" @if($copy) aria-hidden="true" @endif>
-                    @foreach($items as $item)<li class="flex items-center gap-2"><svg class="h-4 w-4 shrink-0 text-yellow-300" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>{{ $item }}</li>@endforeach
+                    @foreach($items as $item)<li>{{ $item }}</li>@endforeach
                 </ul>
             @endforeach
         </div>
