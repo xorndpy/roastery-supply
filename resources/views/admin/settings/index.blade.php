@@ -3,7 +3,6 @@
 @section('title', 'Pengaturan')
 
 @section('content')
-<a href="{{ route('admin.footer-logos.index') }}" class="mb-4 inline-flex rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-stone-50">Kelola Logo Footer &rarr;</a>
 @php
     // Tab -> [judul, keterangan, grup di config/cms.php]. Semua tab berada dalam SATU form, jadi satu tombol simpan cukup.
     $tabs = [
@@ -61,6 +60,10 @@
                     <span class="hidden text-xs text-stone-500 lg:block">{{ $desc }}</span>
                 </button>
             @endforeach
+            <a href="{{ route('admin.footer-logos.index') }}" class="shrink-0 rounded-lg border border-transparent px-3.5 py-2.5 text-left text-stone-600 hover:bg-stone-100">
+                <span class="block whitespace-nowrap text-sm font-medium">Logo Footer</span>
+                <span class="hidden text-xs text-stone-500 lg:block">Pembayaran, keamanan, kurir</span>
+            </a>
         </div>
     </nav>
 
