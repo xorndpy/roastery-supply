@@ -407,6 +407,12 @@ Route::prefix('admin')
             Route::delete('/{slide}', [HeroSlideController::class, 'destroy'])->name('destroy')->middleware('can:edit_settings');
         });
 
+        Route::prefix('footer-logos')->as('footer-logos.')->controller(\App\Http\Controllers\Admin\FooterLogoController::class)->group(function () {
+            Route::get('/', 'index')->name('index')->middleware('can:view_settings');
+            Route::post('/{group}', 'store')->name('store')->middleware('can:edit_settings');
+            Route::delete('/{group}', 'destroy')->name('destroy')->middleware('can:edit_settings');
+        });
+
         Route::prefix('settings')->as('settings.')->group(function () {
             Route::get('/', [SettingController::class, 'index'])->name('index')->middleware('can:view_settings');
             Route::put('/', [SettingController::class, 'update'])->name('update')->middleware('can:edit_settings');

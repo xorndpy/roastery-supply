@@ -1,7 +1,6 @@
 @php
-    // Bar atas: jaminan toko di tengah, tautan cepat di kanan.
+    // Bar atas: jaminan toko di tengah.
     $freeMin = app(\App\Services\ShippingService::class)->freeShippingMin();
-    $phone = $site['contact_phone'] ?? null;
     $months = (int) (($site['warranty_default_months'] ?? null) ?: 12);
     $perks = [
         ['Garansi ' . ($months % 12 === 0 ? ($months / 12) . ' Tahun' : $months . ' Bulan'), 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4'],
@@ -18,10 +17,5 @@
                 </li>
             @endforeach
         </ul>
-        <nav aria-label="Tautan cepat" class="absolute right-4 hidden items-center gap-4 xl:flex">
-            <a href="{{ route('faq') }}" class="hover:underline">Bantuan</a>
-            <a href="{{ route('customer.orders.index') }}" class="hover:underline">Lacak Pesanan</a>
-            @if($phone)<a href="tel:{{ preg_replace('/[^0-9+]/', '', $phone) }}" class="hover:underline">{{ $phone }}</a>@endif
-        </nav>
     </div>
 </div>

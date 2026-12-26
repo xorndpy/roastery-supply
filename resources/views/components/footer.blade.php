@@ -8,7 +8,17 @@
         'facebook'  => $site['social_facebook'] ?? null,
         'youtube'   => $site['social_youtube'] ?? null,
     ]);
-    $nav = [['Beranda', 'home'], ['Katalog', 'products.index'], ['Tentang Kami', 'about'], ['Artikel', 'articles.index'], ['Cabang', 'branches.index'], ['FAQ', 'faq'], ['Kontak', 'contact.index']];
+    $columns = [
+        $site['site_name'] => [['Tentang Kami', 'about'], ['Katalog', 'products.index'], ['Merek', 'products.brands'], ['Artikel', 'articles.index'], ['Cabang', 'branches.index']],
+        'Bantuan' => [['FAQ', 'faq'], ['Lacak Pesanan', 'customer.orders.index'], ['Syarat & Ketentuan', 'legal.terms'], ['Kebijakan Privasi', 'legal.privacy']],
+        'Customer Care' => [['Hubungi Kami', 'contact.index'], ['Bandingkan Produk', 'compare.index'], ['Wishlist', 'wishlist.index']],
+    ];
+    $couriers = \App\Models\ShippingMethod::active()->orderBy('sort_order')->pluck('name');
+    $payments = collect(explode(',', (string) ($site['footer_payments'] ?? '')))->map(fn ($t) => trim($t))->filter();
+    if ($payments->isEmpty()) {
+        $payments = collect(['Transfer Bank']);
+        if (app(\App\Services\Payments\MidtransService::class)->configured()) $payments->prepend('Pembayaran Online Midtrans');
+    }
     $contacts = array_filter([
         ['pin',   $site['contact_address'] ?? null, null],
         ['mail',  $site['contact_email'] ?? null, !empty($site['contact_email']) ? 'mailto:' . $site['contact_email'] : null],
@@ -16,63 +26,61 @@
     ], fn ($c) => filled($c[1]));
 @endphp
 
-<footer class="mt-20 border-t border-stone-200 bg-white">
-    <div class="container-x grid gap-12 py-14 md:grid-cols-[1.5fr_1fr_1.4fr]">
-
-        {{-- Brand + sosial --}}
+<footer class="mt-12 border-t border-stone-200 bg-white">
+    <div class="container-x grid gap-10 py-10 lg:grid-cols-[1.4fr_2fr]">
         <div>
-            @if(!empty($site['site_logo']))
-                <img src="{{ media_url($site['site_logo']) }}" alt="{{ $site['site_name'] }}" class="h-16 w-auto">
-            @else
-                <div class="heading text-2xl text-brand">{{ $site['site_name'] }}</div>
-            @endif
-            @if(!empty($site['tagline']))
-                <p class="mt-3 max-w-sm text-sm leading-relaxed text-stone-600">{{ $site['tagline'] }}</p>
-            @endif
-
+            <h4 class="mb-4 text-sm font-semibold text-stone-900">Kontak Kami</h4>
+            <ul class="space-y-3 text-sm text-stone-600">
+                @foreach($contacts as [$icon, $text, $href])
+                    <li class="flex items-start gap-3">
+                        <x-ui-icon :name="$icon" class="mt-0.5 h-4 w-4 shrink-0" />
+                        @if($href)<a href="{{ $href }}" class="break-all hover:text-copper-600">{{ $text }}</a>@else<span class="whitespace-pre-line">{{ $text }}</span>@endif
+                    </li>
+                @endforeach
+                @if(!empty($site['contact_hours']))<li class="pl-7 text-xs">{{ $site['contact_hours'] }}</li>@endif
+            </ul>
             @if($socials)
-                <div class="mt-6 flex flex-wrap gap-2.5">
+                <h4 class="mb-3 mt-6 text-sm font-semibold text-stone-900">Ikuti Kami</h4>
+                <div class="flex flex-wrap gap-2.5">
                     @foreach($socials as $name => $url)
-                        <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ ucfirst($name) }}"
-                           class="flex h-11 w-11 items-center justify-center rounded-full border border-stone-200 bg-white text-copper-600 shadow-sm transition hover:-translate-y-0.5 hover:border-copper-500 hover:bg-copper-50">
+                        <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ ucfirst($name) }}" class="flex h-10 w-10 items-center justify-center rounded-full bg-copper-600 text-white hover:bg-copper-700">
                             <x-ui-icon :name="$name" class="h-5 w-5" />
                         </a>
                     @endforeach
                 </div>
             @endif
         </div>
-
-        {{-- Navigasi --}}
-        <div>
-            <h4 class="mb-4 text-xs font-semibold uppercase tracking-[0.12em] text-stone-900">Navigasi</h4>
-            <ul class="space-y-2.5 text-sm">
-                @foreach($nav as [$label, $route])
-                    <li><a href="{{ route($route) }}" class="text-stone-600 transition hover:text-copper-600">{{ $label }}</a></li>
-                @endforeach
-            </ul>
+        <div class="grid grid-cols-2 gap-8 sm:grid-cols-3">
+            @foreach($columns as $title => $links)
+                <div>
+                    <h4 class="mb-4 text-sm font-semibold text-stone-900">{{ $title }}</h4>
+                    <ul class="space-y-3 text-sm">
+                        @foreach($links as [$label, $route])
+                            <li><a href="{{ route($route) }}" class="text-stone-600 hover:text-copper-600">{{ $label }}</a></li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endforeach
         </div>
+    </div>
 
-        {{-- Kontak --}}
-        <div>
-            <h4 class="mb-4 text-xs font-semibold uppercase tracking-[0.12em] text-stone-900">Hubungi Kami</h4>
-            <ul class="space-y-3.5 text-sm">
-                @forelse($contacts as [$icon, $text, $href])
-                    <li class="flex items-start gap-3">
-                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-stone-200 bg-white text-copper-500">
-                            <x-ui-icon :name="$icon" class="h-[18px] w-[18px]" />
-                        </span>
-                        @if($href)
-                            <a href="{{ $href }}" @if(str_starts_with($href, 'http')) target="_blank" rel="noopener noreferrer" @endif
-                               class="self-center break-all text-stone-700 transition hover:text-copper-600">{{ $text }}</a>
-                        @else
-                            <span class="self-center whitespace-pre-line leading-relaxed text-stone-700">{{ $text }}</span>
-                        @endif
-                    </li>
-                @empty
-                    <li><a href="{{ route('contact.index') }}" class="text-stone-700 hover:text-copper-600">Kirim pesan kepada kami</a></li>
-                @endforelse
-            </ul>
-        </div>
+    {{-- Logo: taruh file di public/images/footer/{pembayaran,pengiriman,keamanan}. Tanpa file, tampil teks. --}}
+    <div class="container-x grid gap-8 border-t border-stone-200 py-8 md:grid-cols-[2fr_1fr_1fr]">
+        @foreach(['pembayaran' => ['Metode Pembayaran', $payments], 'keamanan' => ['Keamanan Berbelanja', collect()], 'pengiriman' => ['Jasa Pengiriman', $couriers]] as $folder => [$title, $names])
+            @php $logos = glob(public_path("images/footer/$folder/*.{png,jpg,jpeg,webp,svg,PNG,JPG}"), GLOB_BRACE) ?: []; @endphp
+            @if($logos || $names->isNotEmpty())
+                <div>
+                    <h4 class="mb-4 text-sm font-semibold text-stone-900">{{ $title }}</h4>
+                    <ul class="flex flex-wrap items-center gap-x-5 gap-y-4">
+                        @forelse($logos as $file)
+                            <li><img src="{{ asset("images/footer/$folder/" . rawurlencode(basename($file))) }}" alt="{{ pathinfo($file, PATHINFO_FILENAME) }}" loading="lazy" class="h-7 w-auto max-w-[90px] object-contain"></li>
+                        @empty
+                            @foreach($names as $item)<li class="rounded-md border border-stone-200 px-3 py-1.5 text-xs font-semibold text-stone-700">{{ $item }}</li>@endforeach
+                        @endforelse
+                    </ul>
+                </div>
+            @endif
+        @endforeach
     </div>
 
     <div class="border-t border-stone-200">

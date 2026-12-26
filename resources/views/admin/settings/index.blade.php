@@ -3,6 +3,7 @@
 @section('title', 'Pengaturan')
 
 @section('content')
+<a href="{{ route('admin.footer-logos.index') }}" class="mb-4 inline-flex rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-stone-50">Kelola Logo Footer &rarr;</a>
 @php
     // Tab -> [judul, keterangan, grup di config/cms.php]. Semua tab berada dalam SATU form, jadi satu tombol simpan cukup.
     $tabs = [
