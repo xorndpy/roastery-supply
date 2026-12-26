@@ -5,7 +5,6 @@
 @section('content')
 <div class="space-y-6">
     <a href="{{ route('admin.settings.index') }}" class="text-sm font-medium hover:underline">&larr; Pengaturan</a>
-    @if(session('success'))<p class="rounded-lg bg-green-50 px-4 py-2 text-sm text-green-800">{{ session('success') }}</p>@endif
     @if($errors->any())<p class="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-800">{{ $errors->first() }}</p>@endif
 
     @foreach($groups as $key => $group)

@@ -33,10 +33,26 @@ class FooterLogoController extends Controller
         File::ensureDirectoryExists($dir);
         foreach ($request->file('logos') as $file) {
             $name = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: Str::random(8);
-            $file->move($dir, $name . '.' . $file->guessExtension());
+            if (!$this->trimSave($file->getRealPath(), "$dir/$name.png")) {
+                $file->move($dir, $name . '.' . $file->guessExtension());
+            }
         }
 
         return back()->with('success', 'Logo tersimpan.');
+    }
+
+    /** Buang ruang kosong di sekeliling logo agar ukurannya seragam di footer. */
+    private function trimSave(string $source, string $target): bool
+    {
+        if (!function_exists('imagecropauto') || !($img = @imagecreatefromstring((string) file_get_contents($source)))) {
+            return false;
+        }
+        imagepalettetotruecolor($img);
+        $img = imagecropauto($img, IMG_CROP_SIDES) ?: $img;
+        imagealphablending($img, false);
+        imagesavealpha($img, true);
+
+        return imagepng($img, $target);
     }
 
     public function destroy(Request $request, string $group)

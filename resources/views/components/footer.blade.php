@@ -29,7 +29,7 @@
 <footer class="mt-12 border-t border-stone-200 bg-white">
     <div class="container-x grid gap-10 py-10 lg:grid-cols-[1.4fr_2fr]">
         <div>
-            <h4 class="mb-4 text-sm font-semibold text-stone-900">Kontak Kami</h4>
+            <h4 class="mb-4 text-base font-bold text-stone-900">Kontak Kami</h4>
             <ul class="space-y-3 text-sm text-stone-600">
                 @foreach($contacts as [$icon, $text, $href])
                     <li class="flex items-start gap-3">
@@ -40,7 +40,7 @@
                 @if(!empty($site['contact_hours']))<li class="pl-7 text-xs">{{ $site['contact_hours'] }}</li>@endif
             </ul>
             @if($socials)
-                <h4 class="mb-3 mt-6 text-sm font-semibold text-stone-900">Ikuti Kami</h4>
+                <h4 class="mb-3 mt-6 text-base font-bold text-stone-900">Ikuti Kami</h4>
                 <div class="flex flex-wrap gap-2.5">
                     @foreach($socials as $name => $url)
                         <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ ucfirst($name) }}" class="flex h-10 w-10 items-center justify-center rounded-full bg-copper-600 text-white hover:bg-copper-700">
@@ -53,7 +53,7 @@
         <div class="grid grid-cols-2 gap-8 sm:grid-cols-3">
             @foreach($columns as $title => $links)
                 <div>
-                    <h4 class="mb-4 text-sm font-semibold text-stone-900">{{ $title }}</h4>
+                    <h4 class="mb-4 text-base font-bold text-stone-900">{{ $title }}</h4>
                     <ul class="space-y-3 text-sm">
                         @foreach($links as [$label, $route])
                             <li><a href="{{ route($route) }}" class="text-stone-600 hover:text-copper-600">{{ $label }}</a></li>
@@ -65,15 +65,21 @@
     </div>
 
     {{-- Logo: taruh file di public/images/footer/{pembayaran,pengiriman,keamanan}. Tanpa file, tampil teks. --}}
-    <div class="container-x grid gap-8 border-t border-stone-200 py-8 md:grid-cols-[2fr_1fr_1fr]">
+    <style>
+        .flogo-grid { display: grid; gap: 2rem; }
+        @media (min-width: 768px) { .flogo-grid { grid-template-columns: 2fr 1fr 1.3fr; } }
+        .flogo { display: flex; align-items: center; justify-content: center; width: 84px; height: 46px; padding: 6px 8px; background: #fff; border: 1px solid #e7e5e4; border-radius: 6px; }
+        .flogo img { width: 100%; height: 100%; object-fit: contain; }
+    </style>
+    <div class="container-x flogo-grid border-t border-stone-200 py-8">
         @foreach(['pembayaran' => ['Metode Pembayaran', $payments], 'keamanan' => ['Keamanan Berbelanja', collect()], 'pengiriman' => ['Jasa Pengiriman', $couriers]] as $folder => [$title, $names])
             @php $logos = glob(public_path("images/footer/$folder/*.{png,jpg,jpeg,webp,svg,PNG,JPG}"), GLOB_BRACE) ?: []; @endphp
             @if($logos || $names->isNotEmpty())
                 <div>
-                    <h4 class="mb-4 text-sm font-semibold text-stone-900">{{ $title }}</h4>
-                    <ul class="flex flex-wrap items-center gap-x-5 gap-y-4">
+                    <h4 class="mb-4 text-base font-bold text-stone-900">{{ $title }}</h4>
+                    <ul class="flex flex-wrap items-center gap-2.5">
                         @forelse($logos as $file)
-                            <li><img src="{{ asset("images/footer/$folder/" . rawurlencode(basename($file))) }}" alt="{{ pathinfo($file, PATHINFO_FILENAME) }}" loading="lazy" class="h-7 w-auto max-w-[90px] object-contain"></li>
+                            <li class="flogo"><img src="{{ asset("images/footer/$folder/" . rawurlencode(basename($file))) }}" alt="{{ pathinfo($file, PATHINFO_FILENAME) }}" loading="lazy"></li>
                         @empty
                             @foreach($names as $item)<li class="rounded-md border border-stone-200 px-3 py-1.5 text-xs font-semibold text-stone-700">{{ $item }}</li>@endforeach
                         @endforelse
