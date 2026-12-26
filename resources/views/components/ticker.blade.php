@@ -14,7 +14,9 @@
         <div class="ticker-track">
             @foreach([false, true] as $copy)
                 <ul class="ticker-list" @if($copy) aria-hidden="true" @endif>
-                    @foreach($items as $item)<li>{{ $item }}</li>@endforeach
+                    @for($r = 0, $n = (int) ceil(6 / $items->count()); $r < $n; $r++)
+                        @foreach($items as $item)<li class="flex items-center gap-3"><span class="h-2 w-2 shrink-0 rounded-full bg-[#6b3f26]" aria-hidden="true"></span>{{ $item }}</li>@endforeach
+                    @endfor
                 </ul>
             @endforeach
         </div>
