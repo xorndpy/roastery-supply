@@ -13,6 +13,14 @@ class FooterLogoController extends Controller
 
     public function index()
     {
+        // Logo lama ikut dirapikan saat halaman ini dibuka.
+        foreach (File::glob(public_path('images/footer/*/*.{png,jpg,jpeg,webp}'), GLOB_BRACE) as $file) {
+            $target = preg_replace('/\.(jpe?g|webp)$/i', '.png', $file);
+            if (is_writable(dirname($file)) && $this->trimSave($file, $target) && $target !== $file) {
+                File::delete($file);
+            }
+        }
+
         $groups = collect(self::GROUPS)->map(fn ($title, $key) => [
             'title' => $title,
             'files' => collect(File::glob(public_path("images/footer/$key/*.{png,jpg,jpeg,webp}"), GLOB_BRACE))->map(fn ($f) => basename($f)),
@@ -41,18 +49,45 @@ class FooterLogoController extends Controller
         return back()->with('success', 'Logo tersimpan.');
     }
 
-    /** Buang ruang kosong di sekeliling logo agar ukurannya seragam di footer. */
+    /** Putihkan latar abu-abu muda lalu potong ruang kosong, agar ukuran logo seragam. */
     private function trimSave(string $source, string $target): bool
     {
-        if (!function_exists('imagecropauto') || !($img = @imagecreatefromstring((string) file_get_contents($source)))) {
+        if (!function_exists('imagecreatetruecolor') || !($src = @imagecreatefromstring((string) file_get_contents($source)))) {
             return false;
         }
-        imagepalettetotruecolor($img);
-        $img = imagecropauto($img, IMG_CROP_SIDES) ?: $img;
-        imagealphablending($img, false);
-        imagesavealpha($img, true);
+        $w = imagesx($src);
+        $h = imagesy($src);
+        if ($w * $h > 2000000) {
+            return false;
+        }
 
-        return imagepng($img, $target);
+        // Tempel di atas putih supaya area transparan ikut jadi putih.
+        $img = imagecreatetruecolor($w, $h);
+        $white = imagecolorallocate($img, 255, 255, 255);
+        imagefill($img, 0, 0, $white);
+        imagecopy($img, $src, 0, 0, 0, 0, $w, $h);
+
+        [$left, $top, $right, $bottom] = [$w, $h, -1, -1];
+        for ($y = 0; $y < $h; $y++) {
+            for ($x = 0; $x < $w; $x++) {
+                $c = imagecolorat($img, $x, $y);
+                $rgb = [($c >> 16) & 255, ($c >> 8) & 255, $c & 255];
+                if (min($rgb) >= 228 && max($rgb) - min($rgb) <= 10) {
+                    imagesetpixel($img, $x, $y, $white);
+                    continue;
+                }
+                $left = min($left, $x);
+                $top = min($top, $y);
+                $right = max($right, $x);
+                $bottom = max($bottom, $y);
+            }
+        }
+        if ($right < 0) {
+            return false;
+        }
+        $img = imagecrop($img, ['x' => $left, 'y' => $top, 'width' => $right - $left + 1, 'height' => $bottom - $top + 1]);
+
+        return $img && imagepng($img, $target);
     }
 
     public function destroy(Request $request, string $group)

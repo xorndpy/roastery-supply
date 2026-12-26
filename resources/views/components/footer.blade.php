@@ -67,9 +67,9 @@
     {{-- Logo: taruh file di public/images/footer/{pembayaran,pengiriman,keamanan}. Tanpa file, tampil teks. --}}
     <style>
         .flogo-grid { display: grid; gap: 2rem; }
-        @media (min-width: 768px) { .flogo-grid { grid-template-columns: 2fr 1fr 1.3fr; } }
-        .flogo { display: flex; align-items: center; justify-content: center; width: 84px; height: 46px; padding: 6px 8px; background: #fff; border: 1px solid #e7e5e4; border-radius: 6px; }
-        .flogo img { width: 100%; height: 100%; object-fit: contain; }
+        @media (min-width: 768px) { .flogo-grid { grid-template-columns: 2.2fr 1fr 1.4fr; } }
+        .flogo { display: flex; align-items: center; justify-content: center; width: 104px; height: 56px; padding: 10px 12px; background: #fff; border: 1px solid #e7e5e4; border-radius: 6px; }
+        .flogo img { width: 100%; height: 100%; object-fit: contain; filter: brightness(1.08); }
     </style>
     <div class="container-x flogo-grid border-t border-stone-200 py-8">
         @foreach(['pembayaran' => ['Metode Pembayaran', $payments], 'keamanan' => ['Keamanan Berbelanja', collect()], 'pengiriman' => ['Jasa Pengiriman', $couriers]] as $folder => [$title, $names])
