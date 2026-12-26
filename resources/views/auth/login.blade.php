@@ -9,8 +9,7 @@
          x-init="if (window.matchMedia('(min-width: 1024px)').matches) document.getElementById('email')?.focus()">
 
         <p class="eyebrow auth-rise">Masuk</p>
-        <h1 class="heading auth-rise mt-2 text-[2rem] leading-tight" style="--d:60ms">Masuk ke akun Anda</h1>
-        <p class="auth-rise mb-7 mt-2 text-[15px] text-stone-600" style="--d:120ms">Pantau pesanan, pengiriman, dan garansi dari satu tempat.</p>
+        <h1 class="heading auth-rise mb-7 mt-2 text-[2rem] leading-tight" style="--d:60ms">Masuk ke akun Anda</h1>
 
         <x-auth-session-status class="mb-5" :status="session('status')" />
 

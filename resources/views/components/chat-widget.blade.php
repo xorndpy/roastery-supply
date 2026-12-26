@@ -76,19 +76,11 @@
         </div>
 
         {{-- Pertanyaan populer (tampil sebelum percakapan dimulai) --}}
-        <div x-show="msgs.length <= 1 && !loading" class="border-t border-stone-200 bg-white px-3 pb-2 pt-3">
-            <p class="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-stone-500">Pertanyaan populer</p>
-            <div class="space-y-1.5">
-                <template x-for="c in cfg.chips" :key="c">
-                    <button type="button" @click="send(c)" class="flex w-full items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-left text-sm font-medium text-stone-800 transition hover:border-copper-500 hover:bg-white">
-                        <span x-text="c"></span>
-                        <svg class="h-4 w-4 shrink-0 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-                    </button>
-                </template>
-                <a :href="cfg.admin" :target="cfg.adminBlank ? '_blank' : '_self'" rel="noopener noreferrer" class="flex w-full items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-left text-sm font-medium text-stone-800 transition hover:border-copper-500 hover:bg-white">
-                    Chat langsung dengan admin
-                </a>
-            </div>
+        <div x-show="msgs.length <= 1 && !loading" class="flex flex-wrap gap-1.5 border-t border-stone-200 bg-white px-3 py-2.5">
+            <template x-for="c in cfg.chips" :key="c">
+                <button type="button" @click="send(c)" class="rounded-full border border-stone-200 bg-stone-50 px-3 py-1.5 text-left text-xs font-medium text-stone-800 hover:border-copper-500 hover:text-copper-700" x-text="c"></button>
+            </template>
+            <a :href="cfg.admin" :target="cfg.adminBlank ? '_blank' : '_self'" rel="noopener noreferrer" class="rounded-full border border-stone-200 bg-stone-50 px-3 py-1.5 text-left text-xs font-medium text-stone-800 hover:border-copper-500 hover:text-copper-700">Chat admin</a>
         </div>
 
         <div class="border-t border-stone-200 bg-white p-3">

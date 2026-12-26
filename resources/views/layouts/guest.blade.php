@@ -1,23 +1,16 @@
 @php
     $name = $site['site_name'] ?? config('app.name');
 
-    // Foto panel brand. Urutan prioritas:
-    //   1) public/images/auth-bg.{webp,jpg,jpeg,png}   <- taruh foto Anda di sini
-    //   2) Foto pertama slideshow dari Admin > Hero Beranda
-    //   3) tanpa foto: gradasi espresso + pola biji kopi
-    $authPhoto = null;
+    // Foto panel login (terpisah dari hero beranda).
+    // 1) Admin > Pengaturan > Tampilan Toko > Foto Halaman Login
+    // 2) public/images/auth-bg.{webp,jpg,jpeg,png}
+    // 3) tanpa foto: gradasi espresso + pola biji kopi
+    $authPhoto = !empty($site['login_image']) ? media_url($site['login_image']) : null;
     foreach (['webp', 'jpg', 'jpeg', 'png'] as $ext) {
-        if (file_exists(public_path("images/auth-bg.$ext"))) {
+        if (!$authPhoto && file_exists(public_path("images/auth-bg.$ext"))) {
             $authPhoto = asset("images/auth-bg.$ext");
-            break;
         }
     }
-    try {
-        $heroFirst = \App\Models\HeroSlide::active()->value('image');
-    } catch (\Throwable) {
-        $heroFirst = null;
-    }
-    $authPhoto ??= $heroFirst ? media_url($heroFirst) : null;
 
     // Judul panel brand bisa diganti per halaman lewat <x-slot:headline>.
     $headline = $headline ?? ($site['tagline'] ?? 'Mesin kopi profesional untuk kedai kopi serius.');
@@ -35,7 +28,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <x-favicon />
 </head>
-<body class="bg-stone-50 font-sans text-stone-900 antialiased">
+<body class="bg-white font-sans text-stone-900 antialiased">
     <a href="#main" class="sr-only z-50 rounded-md bg-white px-4 py-2 text-sm font-medium text-brand shadow focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Lewati ke formulir</a>
 
     <div class="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
@@ -91,9 +84,7 @@
                 </div>
             </header>
 
-            <main id="main" class="relative -mt-5 flex-1 rounded-t-[1.75rem] bg-stone-50 px-6 pb-12 pt-8 sm:px-10 lg:mt-0 lg:flex lg:items-center lg:justify-center lg:rounded-none lg:px-12 lg:py-12">
-                {{-- cahaya hangat tipis di sudut --}}
-                <div class="pointer-events-none absolute right-0 top-0 hidden h-72 w-72 bg-[radial-gradient(circle_at_100%_0%,rgba(168,100,58,0.10),transparent_70%)] lg:block"></div>
+            <main id="main" class="relative -mt-5 flex-1 rounded-t-[1.75rem] bg-white px-6 pb-12 pt-8 sm:px-10 lg:mt-0 lg:flex lg:items-center lg:justify-center lg:rounded-none lg:px-12 lg:py-12">
                 <div class="relative mx-auto w-full max-w-[26rem]">
                     {{ $slot }}
                 </div>

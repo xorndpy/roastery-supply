@@ -218,11 +218,7 @@
                        class="h-4 w-4 rounded border-stone-300 text-copper-600 focus:ring-copper-500">
                 Bandingkan dengan produk lain
             </label>
-            <ul class="mt-4 grid gap-2 rounded-xl border border-stone-200 bg-white p-3 text-[13px] text-stone-700">
-                <li class="flex items-center gap-2"><svg class="h-4 w-4 shrink-0 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>@if((int) $product->warranty_months > 0)Garansi {{ (int) $product->warranty_months }} bulan @else Garansi resmi @endif</li>
-                <li class="flex items-center gap-2"><svg class="h-4 w-4 shrink-0 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Retur dapat diajukan dari akun Anda</li>
-                <li class="flex items-center gap-2"><svg class="h-4 w-4 shrink-0 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Ongkos kirim dihitung otomatis sesuai alamat</li>
-            </ul>
+            <p class="mt-4 text-[13px] leading-relaxed text-stone-500">Bergaransi resmi. Retur bisa diajukan dari akun Anda, dan ongkir dihitung sesuai alamat.</p>
 
             @if($wa)
                 <div class="mt-3">
