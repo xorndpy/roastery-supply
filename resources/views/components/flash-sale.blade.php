@@ -7,7 +7,8 @@
 
 @if($show)
 <section class="container-x pb-4 pt-6 sm:pt-10" aria-labelledby="flash-title" x-data="flashTimer({{ $show['ends_at']->timestamp * 1000 }}, {{ now()->timestamp * 1000 }})" x-init="start()">
-    <div class="rounded-2xl bg-gradient-to-br from-[#c2410c] to-[#b91c1c] p-4 text-white sm:rounded-3xl sm:p-7">
+    <div class="rounded-2xl bg-gradient-to-br from-[#c2410c] to-[#b91c1c] p-4 text-white sm:rounded-3xl sm:p-7"
+        @if(!empty($site['flash_sale_bg'])) style="background: linear-gradient(rgba(0,0,0,.2), rgba(0,0,0,.2)), url('{{ media_url($site['flash_sale_bg']) }}') center / cover no-repeat" @endif>
         <div class="lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-center lg:gap-6">
         {{-- Gambar flash sale (SVG, desktop saja) --}}
         @if(!empty($site['flash_sale_image']))

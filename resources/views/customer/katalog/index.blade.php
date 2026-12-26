@@ -8,9 +8,9 @@
     @php $promos = $promos->take(5); $multiPromo = $promos->count() > 1; @endphp
 
     <div x-data="{ tab: 'semua' }">
-        <div class="container-x flex gap-2 overflow-x-auto pt-4">
+        <div class="container-x flex gap-2 overflow-x-auto pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             @foreach(['semua' => 'Semua', 'promo' => 'Promo', 'baru' => 'Produk Baru', 'unggulan' => 'Unggulan'] as $key => $label)
-                <button type="button" @click="tab = '{{ $key }}'" :class="tab === '{{ $key }}' ? 'bg-copper-600 text-white' : 'bg-white text-stone-700'" class="shrink-0 rounded-lg border border-stone-200 px-4 py-2 text-sm font-semibold">{{ $label }}</button>
+                <button type="button" @click="tab = '{{ $key }}'" :class="tab === '{{ $key }}' ? 'bg-copper-600 text-white' : 'bg-white text-stone-700'" class="shrink-0 rounded-lg border border-stone-200 px-3 py-1.5 text-[13px] font-semibold sm:px-4 sm:py-2 sm:text-sm">{{ $label }}</button>
             @endforeach
         </div>
         <div class="container-x pt-3"><div class="overflow-hidden rounded-2xl">
@@ -79,7 +79,7 @@
         </section>
     @endif
         </div></div>
-        <div x-show="tab === 'semua'"><x-category-strip :cards="$categoryCards" /></div>
+        <div x-show="tab === 'semua'"><x-usp-strip /><x-category-strip :cards="$categoryCards" /></div>
         <div x-show="tab === 'semua' || tab === 'promo'"><x-flash-sale /></div>
         <div x-show="tab === 'semua' || tab === 'baru'"><x-product-rail id="terbaru" title="Produk Terbaru" :products="$latest" href="#semua" /></div>
         <div x-show="tab === 'semua' || tab === 'unggulan'"><x-product-rail id="unggulan" title="Produk Unggulan" :products="$featured" /></div>
@@ -121,7 +121,7 @@
             @endif
         </div>
     </div>
-    <x-category-strip :cards="$categoryCards" />
+    <div class="hidden lg:block"><x-category-strip :cards="$categoryCards" /></div>
 @endif
 
 {{-- SEMUA PRODUK --}}
@@ -241,18 +241,18 @@
             <nav aria-label="Kategori" class="px-3 pt-3 sm:px-4 sm:pt-4 lg:hidden">
                 <div class="-mx-3 flex gap-2 overflow-x-auto px-3 pb-3 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-4 [&::-webkit-scrollbar]:hidden">
                     <a href="{{ $allUrl }}" @if($allActive) aria-current="page" @endif
-                       class="inline-flex h-10 shrink-0 items-center rounded-full border px-4 text-sm transition {{ $allActive ? 'border-brand bg-brand text-white' : 'border-stone-300 text-stone-700 hover:border-stone-500' }}">{{ $allLabel }}</a>
+                       class="inline-flex h-9 shrink-0 items-center rounded-full border px-3.5 text-[13px] transition {{ $allActive ? 'border-brand bg-brand text-white' : 'border-stone-300 text-stone-700 hover:border-stone-500' }}">{{ $allLabel }}</a>
                     @foreach($pills as $pill)
                         @php $pillActive = request('category') === $pill->slug; @endphp
                         <a href="{{ route('products.index', array_merge(request()->except('page'), ['category' => $pill->slug])) }}" @if($pillActive) aria-current="page" @endif
-                           class="inline-flex h-10 shrink-0 items-center rounded-full border px-4 text-sm transition {{ $pillActive ? 'border-brand bg-brand text-white' : 'border-stone-300 text-stone-700 hover:border-stone-500' }}">{{ $pill->name }}</a>
+                           class="inline-flex h-9 shrink-0 items-center rounded-full border px-3.5 text-[13px] transition {{ $pillActive ? 'border-brand bg-brand text-white' : 'border-stone-300 text-stone-700 hover:border-stone-500' }}">{{ $pill->name }}</a>
                     @endforeach
                 </div>
             </nav>
 
             <div class="flex flex-wrap items-center gap-2 border-t border-stone-100 p-3 sm:gap-3 sm:p-4 lg:border-t-0 lg:py-3">
                 <p class="hidden text-sm font-medium text-stone-700 lg:block" role="status">{{ $products->total() }} produk</p>
-                <div class="relative w-full sm:max-w-sm sm:flex-1 lg:hidden">
+                <div class="hidden">
                     <label for="f-search" class="sr-only">Cari produk</label>
                     <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
                     <input id="f-search" type="search" name="search" value="{{ request('search') }}" placeholder="Cari nama, SKU, deskripsi…" enterkeyhint="search" class="field !pl-9 max-sm:!text-base">

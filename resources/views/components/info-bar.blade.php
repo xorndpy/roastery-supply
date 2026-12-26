@@ -4,7 +4,7 @@
     $phone = $site['contact_phone'] ?? null;
 @endphp
 @if($freeMin > 0 || $phone)
-    <div class="bg-copper-700 text-xs text-white">
+    <div class="bg-copper-700 text-xs text-white {{ $freeMin > 0 ? '' : 'max-sm:hidden' }}">
         <div class="container-x flex min-h-9 items-center justify-center gap-4 py-1.5 sm:justify-between">
             <p class="flex items-center gap-2 text-center">
                 @if($freeMin > 0)

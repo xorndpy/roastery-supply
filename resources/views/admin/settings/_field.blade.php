@@ -20,7 +20,7 @@
 
     @elseif($isImage)
         <div x-data="{ src: null, removed: false, existing: @js(!empty($values[$key]) ? media_url($values[$key]) : null) }"
-             class="{{ ($def['ratio'] ?? '') === '1/1' ? 'max-w-[11rem]' : '' }}">
+             class="{{ ($def['ratio'] ?? '') === '1/1' || $key === 'flash_sale_image' ? 'max-w-[11rem]' : ($key === 'flash_sale_bg' ? 'max-w-md' : '') }}">
             <div class="relative overflow-hidden rounded-xl border bg-stone-50"
                  :class="(src || (existing && !removed)) ? 'border-stone-200' : 'border-dashed border-stone-300'"
                  style="aspect-ratio: {{ $ratio }}">

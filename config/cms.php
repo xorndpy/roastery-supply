@@ -75,6 +75,7 @@ return [
             'about_header_bg' => ['label' => 'Foto Utama Halaman Tentang', 'type' => 'image', 'ratio' => '8/5', 'help' => 'Tampil di sisi kanan bagian atas halaman Tentang. Disarankan 1600 x 1000 px (JPG/WEBP, ideal di bawah 350 KB). Kosongkan untuk memakai pola biji kopi.'],
         ],
         'Tampilan Produk' => [
+            'flash_sale_bg' => ['label' => 'Latar Flash Sale (tema)', 'type' => 'image', 'ratio' => '12/5', 'help' => 'Menutupi seluruh panel oranye. 1600 x 700 px, JPG/WEBP, maks 2 MB. Kosong = oranye bawaan.'],
             'ticker_text' => ['label' => 'Teks Berjalan', 'type' => 'textarea', 'max' => 500, 'help' => 'Satu baris = satu kalimat. Kosong = otomatis dari judul banner, gratis ongkir, dan tagline.'],
             'flash_sale_image' => ['label' => 'Gambar Flash Sale', 'type' => 'image', 'ratio' => '13/14', 'help' => 'Tampil di kiri panel flash sale (desktop). PNG transparan disarankan, 520 x 560 px, maks 2 MB. Kosong = gambar bawaan.'],
             'card_ratio' => ['label' => 'Rasio Foto Kartu Produk', 'type' => 'select', 'default' => 'portrait',

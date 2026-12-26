@@ -21,13 +21,13 @@
 @else
     <p class="mb-3 text-sm text-stone-500">{{ $products->count() }} produk dipilih. Baris yang nilainya berbeda diberi latar abu.</p>
     <div class="overflow-x-auto rounded-xl border border-stone-200 bg-white">
-        <table class="w-full min-w-[640px] border-collapse text-sm">
+        <table class="w-full border-collapse text-[13px] sm:text-sm">
             <thead>
                 <tr>
-                    <th class="sticky left-0 z-10 w-36 bg-white p-3 text-left align-bottom text-xs font-medium uppercase tracking-wide text-stone-500"></th>
+                    <th class="sticky left-0 z-10 w-24 min-w-24 bg-white p-2 sm:w-36 sm:p-3 text-left align-bottom text-xs font-medium uppercase tracking-wide text-stone-500"></th>
                     @foreach($products as $p)
                         @php $img = $p->images->first(); @endphp
-                        <th class="min-w-[170px] border-l border-stone-100 p-3 text-center align-top font-medium">
+                        <th class="min-w-[138px] border-l border-stone-100 p-3 text-center align-top font-medium">
                             <a href="{{ route('products.show', $p->slug) }}" class="block">
                                 <div class="mx-auto mb-2 flex h-24 w-24 items-center justify-center overflow-hidden rounded-lg bg-stone-50">
                                     @if($img)<img src="{{ thumb_url($img->image) }}" alt="{{ $p->name }}" class="h-full w-full object-contain" loading="lazy">@else<span class="text-xs text-stone-400">Foto</span>@endif
@@ -62,6 +62,36 @@
                     <tr class="{{ $differs($vals) ? 'bg-stone-50' : '' }}">
                         <td class="sticky left-0 z-10 border-t border-stone-100 p-3 font-medium {{ $differs($vals) ? 'bg-stone-50' : 'bg-white' }}">{{ $label }}</td>
                         @foreach($vals as $v)<td class="border-l border-t border-stone-100 p-3 text-center">{{ $v }}</td>@endforeach
+                    </tr>
+                @endforeach
+                @php
+                    // Plus/minus dihitung dari data produk, hanya untuk nilai yang memang berbeda.
+                    $plus = []; $minus = [];
+                    $rank = function (callable $get, string $best, string $worst, bool $lowerIsBetter) use ($products, &$plus, &$minus) {
+                        $vals = $products->mapWithKeys(fn ($p) => [$p->id => (float) $get($p)])->filter(fn ($v) => $v > 0);
+                        if ($vals->count() < $products->count() || $vals->unique()->count() < 2) return;
+                        $good = $lowerIsBetter ? $vals->min() : $vals->max();
+                        $bad = $lowerIsBetter ? $vals->max() : $vals->min();
+                        foreach ($vals as $id => $v) {
+                            if ($v == $good) $plus[$id][] = $best;
+                            if ($v == $bad) $minus[$id][] = $worst;
+                        }
+                    };
+                    $rank(fn ($p) => ($fi = $p->flashItem()) ? $fi->sale_price : $p->price, 'Harga paling murah', 'Harga paling mahal', true);
+                    $rank(fn ($p) => $p->warranty_months, 'Garansi paling lama', 'Garansi paling singkat', false);
+                    $rank(fn ($p) => $p->weight, 'Paling ringan', 'Paling berat', true);
+                    foreach ($products as $p) {
+                        if ($p->stock <= 0) $minus[$p->id][] = 'Stok habis';
+                    }
+                @endphp
+                @foreach(['Plus' => [$plus, '+', 'text-green-700'], 'Minus' => [$minus, '−', 'text-red-700']] as $label => [$list, $sign, $color])
+                    <tr>
+                        <td class="sticky left-0 z-10 border-t border-stone-100 bg-white p-3 font-medium">{{ $label }}</td>
+                        @foreach($products as $p)
+                            <td class="border-l border-t border-stone-100 p-3 align-top">
+                                @forelse($list[$p->id] ?? [] as $point)<p class="{{ $color }}">{{ $sign }} {{ $point }}</p>@empty<p class="text-center text-stone-400">-</p>@endforelse
+                            </td>
+                        @endforeach
                     </tr>
                 @endforeach
                 <tr>
