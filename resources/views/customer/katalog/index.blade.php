@@ -114,7 +114,7 @@
                 </ol>
             </nav>
             @if($current && ($current->banner ?: $parentCat?->banner))
-                <img src="{{ media_url($current->banner ?: $parentCat->banner) }}" alt="{{ $current->name }}" class="mt-3 aspect-[2/1] w-full rounded-xl object-cover sm:aspect-[3/1]">
+                <img src="{{ media_url($current->banner ?: $parentCat->banner) }}" alt="{{ $current->name }}" class="mt-3 w-full rounded-xl object-cover" style="aspect-ratio:3/1;max-height:360px">
             @endif
             <h1 class="heading mt-3 text-xl sm:text-2xl">{{ $current ? $current->name : (request('search') ? 'Hasil untuk “' . request('search') . '”' : 'Katalog Produk') }}</h1>
             @if($current && $current->description)
