@@ -95,7 +95,7 @@
 
         {{-- Galeri --}}
         <div class="md:sticky md:top-24 md:self-start">
-            <div class="relative aspect-[16/11] overflow-hidden rounded-2xl bg-white shadow-md ring-1 ring-stone-100">
+            <div style="aspect-ratio:1/1" class="relative overflow-hidden rounded-2xl bg-white shadow-md ring-1 ring-stone-100">
                 <template x-if="img"><img :src="img" alt="{{ $product->name }}" class="h-full w-full object-contain p-4 mix-blend-multiply"></template>
                 @if($imgs->isEmpty())<div class="flex h-full items-center justify-center text-sm text-stone-400">Foto produk</div>@endif
 
@@ -162,17 +162,6 @@
                 </p>
             @endif
 
-            @if($product->description || !empty($product->specs))
-                <div class="mt-4 rounded-xl border border-stone-200 bg-white p-4 text-[12.5px] leading-relaxed text-slate-500 shadow-sm">
-                    @if($product->description)<div>{!! nl2br(e($product->description)) !!}</div>@endif
-                    @if(!empty($product->specs))
-                        <div class="{{ $product->description ? 'mt-4' : '' }}">
-                            @foreach($product->specs as $row)<div>{{ $row['key'] ?? '' }} : {{ $row['value'] ?? '' }}</div>@endforeach
-                        </div>
-                    @endif
-                </div>
-            @endif
-
             <form id="cart-form" method="POST" action="{{ route('customer.cart.store') }}" class="mt-4"
                   @submit="window.track && window.track('add_to_cart', { id: pid, name: pname, value: price, qty: qty })">
                 @csrf
@@ -212,22 +201,72 @@
                 @endunless
             </form>
 
-            <label class="mt-3 flex min-h-6 cursor-pointer items-center gap-2 text-sm text-stone-700 hover:text-stone-900">
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <label class="flex min-h-6 cursor-pointer items-center gap-2 text-sm text-stone-700 hover:text-stone-900">
                 <input type="checkbox" data-compare-url="{{ route('compare.toggle', $product->slug) }}" aria-label="Bandingkan {{ $product->name }}"
                        @checked(in_array($product->id, array_map('intval', (array) session('compare', [])), true)) onchange="window.toggleCompare(this)"
                        class="h-4 w-4 rounded border-stone-300 text-copper-600 focus:ring-copper-500">
                 Bandingkan dengan produk lain
             </label>
+                @if($wa)
+                    <a href="https://wa.me/{{ $wa }}?text={{ urlencode('Halo, saya ingin bertanya tentang ' . $product->name) }}" target="_blank" rel="noopener noreferrer"
+                       class="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-stone-50">Tanya via WhatsApp</a>
+                @endif
+            </div>
             <p class="mt-4 text-[13px] leading-relaxed text-stone-500">Bergaransi resmi. Retur bisa diajukan dari akun Anda, dan ongkir dihitung sesuai alamat.</p>
 
-            @if($wa)
-                <div class="mt-3">
-                    <a href="https://wa.me/{{ $wa }}?text={{ urlencode('Halo, saya ingin bertanya tentang ' . $product->name) }}" target="_blank" rel="noopener noreferrer"
-                       class="block rounded-xl border border-stone-300 bg-white py-2.5 text-center text-sm font-semibold text-slate-700 hover:bg-stone-50">WhatsApp</a>
-                </div>
-            @endif
         </div>
     </div>
+
+    {{-- Deskripsi & spesifikasi --}}
+    @php
+        $text = trim((string) $product->description);
+        $rows = collect($product->specs ?: [])->map(fn ($r) => [$r['key'] ?? '', $r['value'] ?? ''])->all();
+        // Spesifikasi yang terlanjur ditulis di deskripsi ("Nama : Nilai") dipisah jadi tabel.
+        if (!$rows && $text !== '') {
+            $lines = preg_split('/\R/', $text);
+            $isHead = fn ($l) => (bool) preg_match('/^[A-Z][A-Z &\/]{2,39}$/', trim($l));
+            foreach ($lines as $n => $line) {
+                if (!$isHead($line)) continue;
+                $text = trim(implode("\n", array_slice($lines, 0, $n)));
+                foreach (array_slice($lines, $n) as $l) {
+                    $l = trim($l);
+                    if ($l === '') continue;
+                    $rows[] = $isHead($l) ? [$l, null] : array_pad(array_map('trim', explode(':', $l, 2)), 2, '');
+                }
+                break;
+            }
+        }
+    @endphp
+    @if($text !== '' || $rows)
+        <section class="mt-10 rounded-xl border border-stone-200 bg-white" x-data="{ tab: '{{ $text !== '' ? 'desk' : 'spek' }}' }">
+            <div class="flex gap-6 border-b border-stone-200 px-5">
+                @foreach(array_filter(['desk' => $text !== '' ? 'Deskripsi' : null, 'spek' => $rows ? 'Spesifikasi' : null]) as $key => $label)
+                    <button type="button" @click="tab = '{{ $key }}'" class="border-b-2 py-3 text-sm font-bold"
+                            :class="tab === '{{ $key }}' ? 'border-copper-600 text-copper-700' : 'border-transparent text-stone-500'">{{ $label }}</button>
+                @endforeach
+            </div>
+            <div class="p-5">
+                @if($text !== '')
+                    <div x-show="tab === 'desk'" class="max-w-3xl text-sm leading-relaxed text-stone-700">{!! nl2br(e($text)) !!}</div>
+                @endif
+                @if($rows)
+                    <table x-show="tab === 'spek'" x-cloak class="w-full max-w-3xl text-sm">
+                        @foreach($rows as [$k, $v])
+                            <tr class="border-b border-stone-100">
+                                @if($v === null)
+                                    <th colspan="2" class="pb-2 pt-4 text-left font-bold text-stone-900">{{ $k }}</th>
+                                @else
+                                    <td class="w-2/5 py-2 pr-4 align-top text-stone-500">{{ $k }}</td>
+                                    <td class="py-2 text-stone-800">{{ $v }}</td>
+                                @endif
+                            </tr>
+                        @endforeach
+                    </table>
+                @endif
+            </div>
+        </section>
+    @endif
 
     {{-- Ulasan --}}
     <section id="ulasan" class="mt-14 max-w-3xl scroll-mt-24">
