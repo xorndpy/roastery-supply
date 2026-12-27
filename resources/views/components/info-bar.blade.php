@@ -10,10 +10,10 @@
 @endphp
 <div class="bg-copper-700 text-xs text-white">
     <div class="container-x relative flex min-h-9 items-center justify-center py-1.5">
-        <ul class="flex items-center gap-4 font-semibold sm:gap-8">
+        <ul class="flex w-full items-center justify-between gap-2 text-[11px] font-semibold sm:w-auto sm:justify-center sm:gap-8 sm:text-xs">
             @foreach($perks as [$label, $icon])
-                <li class="flex items-center gap-1.5 whitespace-nowrap" @if($label === 'Gratis Ongkir*') title="Min. belanja Rp {{ number_format($freeMin, 0, ',', '.') }}" @endif>
-                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $icon }}"/></svg>{{ $label }}
+                <li class="flex items-center gap-1 whitespace-nowrap sm:gap-1.5" @if($label === 'Gratis Ongkir*') title="Min. belanja Rp {{ number_format($freeMin, 0, ',', '.') }}" @endif>
+                    <svg class="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $icon }}"/></svg>{{ $label }}
                 </li>
             @endforeach
         </ul>
