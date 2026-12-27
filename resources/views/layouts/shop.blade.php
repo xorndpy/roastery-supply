@@ -24,7 +24,7 @@
         @yield('content')
     </main>
 
-    <x-footer />
+    <x-footer :toko="true" />
     @unless(request()->routeIs('products.show', 'customer.cart.*', '*checkout*'))<x-bottom-nav />@endunless
     <x-chat-widget />
     <x-cart-toast />

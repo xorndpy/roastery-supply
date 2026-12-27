@@ -100,7 +100,7 @@
         <h2 id="tim-title" class="heading mt-3 text-center text-3xl sm:text-[2.25rem]">Orang di balik {{ $site['site_name'] }}.</h2>
         <ul class="mt-10 flex flex-wrap justify-center gap-6">
             @foreach($team as $member)
-                <li class="w-40 text-center sm:w-56">
+                <li class="text-center" style="width:min(100%,300px)">
                     @if($member['photo'])
                         <img src="{{ media_url($member['photo']) }}" alt="{{ $member['name'] }}" loading="lazy" class="w-full rounded-2xl object-cover" style="aspect-ratio:4/5">
                     @else

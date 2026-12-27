@@ -1,3 +1,4 @@
+@props(['toko' => false])
 @php
     $wa = !empty($site['contact_whatsapp']) ? preg_replace('/\D/', '', $site['contact_whatsapp']) : null;
     $socials = array_filter([
@@ -72,6 +73,7 @@
         </div>
     </div>
 
+    @if($toko)
     {{-- Logo: taruh file di public/images/footer/{pembayaran,pengiriman,keamanan}. Tanpa file, tampil teks. --}}
     <style>
         .flogo-grid { display: grid; gap: 2rem; }
@@ -96,6 +98,7 @@
             @endif
         @endforeach
     </div>
+    @endif
 
     <div class="border-t border-stone-200">
         <div class="container-x flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-5 text-xs text-stone-600">

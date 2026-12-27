@@ -68,18 +68,6 @@
             @endif
         </div>
     </div>
-
-    {{-- Penjelasan singkat, menggantikan model 3D --}}
-    <div class="border-t border-white/15 bg-[#1a0f0a]/75 backdrop-blur-sm">
-        <div class="container-x grid divide-white/15 sm:grid-cols-3 sm:divide-x">
-            @foreach($pillars as $i => [$t, $d])
-                <div class="py-5 sm:px-6 {{ $i === 0 ? 'sm:pl-0' : '' }} {{ $i === 2 ? 'sm:pr-0' : '' }}">
-                    <p class="text-sm font-semibold text-white">{{ $t }}</p>
-                    <p class="mt-1 text-sm leading-relaxed text-stone-200">{{ $d }}</p>
-                </div>
-            @endforeach
-        </div>
-    </div>
 </section>
 
 {{-- ============ PERKENALAN & LAYANAN ============ --}}
