@@ -43,8 +43,16 @@
                 <h4 class="mb-3 mt-6 text-base font-bold text-stone-900">Ikuti Kami</h4>
                 <div class="flex flex-wrap gap-2.5">
                     @foreach($socials as $name => $url)
-                        <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ ucfirst($name) }}" class="flex h-10 w-10 items-center justify-center rounded-full bg-copper-600 text-white hover:bg-copper-700">
-                            <x-ui-icon :name="$name" class="h-5 w-5" />
+                        @php
+                            $logo = (glob(public_path("images/footer/sosmed/*$name*.{png,jpg,jpeg,webp}"), GLOB_BRACE) ?: [])[0] ?? null;
+                            $color = ['whatsapp' => '#25D366', 'instagram' => 'linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)', 'tiktok' => '#000', 'facebook' => '#1877F2', 'youtube' => '#FF0000'][$name] ?? '#44403c';
+                        @endphp
+                        <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ ucfirst($name) }}" class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full text-white" @unless($logo) style="background:{{ $color }}" @endunless>
+                            @if($logo)
+                                <img src="{{ asset('images/footer/sosmed/' . rawurlencode(basename($logo))) }}" alt="" class="h-full w-full object-contain">
+                            @else
+                                <x-ui-icon :name="$name" class="h-5 w-5" />
+                            @endif
                         </a>
                     @endforeach
                 </div>

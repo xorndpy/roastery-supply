@@ -56,8 +56,16 @@ class BranchController extends Controller
             'latitude'  => 'nullable|numeric|between:-90,90|required_with:longitude',
             'longitude' => 'nullable|numeric|between:-180,180|required_with:latitude',
             'maps_url'  => 'nullable|url:http,https|max:500',
+            'whatsapp'  => 'nullable|string|max:30',
+            'hours'     => 'nullable|string|max:200',
+            'photo'     => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
         $data['is_active'] = $request->boolean('is_active');
+        if ($request->hasFile('photo')) {
+            $data['photo'] = $request->file('photo')->store('branches', 'public');
+        } else {
+            unset($data['photo']); // tidak memilih file = foto lama tetap
+        }
 
         return $data;
     }

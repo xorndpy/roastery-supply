@@ -18,6 +18,9 @@ class Branch extends Model
         'latitude',
         'longitude',
         'maps_url',
+        'whatsapp',
+        'hours',
+        'photo',
         'is_active',
     ];
 

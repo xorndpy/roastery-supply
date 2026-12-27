@@ -11,8 +11,24 @@
     <div class="mb-4 p-4 bg-red-50 border border-red-200 text-red-800 rounded-lg text-sm"><ul class="list-disc list-inside">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>
 @endif
 
-<form method="POST" action="{{ $isEdit ? route('admin.branches.update', $branch->id) : route('admin.branches.store') }}" class="max-w-2xl bg-white p-6 rounded-lg border border-stone-200 space-y-4">
+<form method="POST" action="{{ $isEdit ? route('admin.branches.update', $branch->id) : route('admin.branches.store') }}" enctype="multipart/form-data" class="max-w-2xl bg-white p-6 rounded-lg border border-stone-200 space-y-4">
     @csrf @if($isEdit) @method('PUT') @endif
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+            <label class="block text-sm font-medium mb-1.5">WhatsApp</label>
+            <input type="text" name="whatsapp" value="{{ old('whatsapp', $branch->whatsapp) }}" maxlength="30" placeholder="0812..." class="w-full border border-stone-300 rounded-lg px-3 py-2">
+        </div>
+        <div>
+            <label class="block text-sm font-medium mb-1.5">Jam buka</label>
+            <input type="text" name="hours" value="{{ old('hours', $branch->hours) }}" maxlength="200" placeholder="Senin-Sabtu 09.00-17.00" class="w-full border border-stone-300 rounded-lg px-3 py-2">
+        </div>
+    </div>
+    <div>
+        <label class="block text-sm font-medium mb-1.5">Foto cabang (maks 2 MB)</label>
+        @if($branch->photo)<img src="{{ media_url($branch->photo) }}" alt="" class="mb-2 h-24 rounded-lg object-cover">@endif
+        <input type="file" name="photo" accept="image/*" class="text-sm">
+        @error('photo')<p class="text-xs text-red-600">{{ $message }}</p>@enderror
+    </div>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
             <label class="block text-sm font-medium mb-1.5">Nama cabang *</label>

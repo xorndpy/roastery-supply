@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 
 class FooterLogoController extends Controller
 {
-    private const GROUPS = ['pembayaran' => 'Metode Pembayaran', 'keamanan' => 'Keamanan Berbelanja', 'pengiriman' => 'Jasa Pengiriman'];
+    private const GROUPS = ['pembayaran' => 'Metode Pembayaran', 'keamanan' => 'Keamanan Berbelanja', 'pengiriman' => 'Jasa Pengiriman', 'sosmed' => 'Ikon Media Sosial (nama file: whatsapp, instagram, tiktok)'];
 
     public function index()
     {

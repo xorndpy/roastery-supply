@@ -62,6 +62,58 @@
     </div>
 </section>
 
+{{-- ============ VISI & MISI ============ --}}
+@php
+    $vision = trim((string) ($site['about_vision'] ?? ''));
+    $missions = collect(preg_split('/\R/', (string) ($site['about_mission'] ?? '')))->map(fn ($t) => trim($t))->filter();
+@endphp
+@if($vision !== '' || $missions->isNotEmpty())
+    <section class="container-x grid gap-6 pb-16 md:grid-cols-2 sm:pb-24" aria-label="Visi dan misi">
+        @if($vision !== '')
+            <div class="rounded-2xl border border-stone-200 bg-white p-6 sm:p-8">
+                <h2 class="heading text-2xl">Visi</h2>
+                <p class="mt-3 leading-relaxed text-stone-600">{{ $vision }}</p>
+            </div>
+        @endif
+        @if($missions->isNotEmpty())
+            <div class="rounded-2xl border border-stone-200 bg-white p-6 sm:p-8">
+                <h2 class="heading text-2xl">Misi</h2>
+                <ol class="mt-3 list-decimal space-y-2 pl-5 leading-relaxed text-stone-600">
+                    @foreach($missions as $mission)<li>{{ $mission }}</li>@endforeach
+                </ol>
+            </div>
+        @endif
+    </section>
+@endif
+
+{{-- ============ TIM (Admin > Pengaturan > Halaman Tentang) ============ --}}
+@php
+    $team = collect(range(1, 6))->map(fn ($i) => [
+        'name' => trim((string) ($site["team_{$i}_name"] ?? '')),
+        'role' => $site["team_{$i}_role"] ?? '',
+        'photo' => $site["team_{$i}_photo"] ?? null,
+    ])->filter(fn ($m) => $m['name'] !== '');
+@endphp
+@if($team->isNotEmpty())
+    <section class="container-x pb-16 sm:pb-24" aria-labelledby="tim-title">
+        <p class="eyebrow text-center">Tim kami</p>
+        <h2 id="tim-title" class="heading mt-3 text-center text-3xl sm:text-[2.25rem]">Orang di balik {{ $site['site_name'] }}.</h2>
+        <ul class="mt-10 flex flex-wrap justify-center gap-6">
+            @foreach($team as $member)
+                <li class="w-40 text-center sm:w-56">
+                    @if($member['photo'])
+                        <img src="{{ media_url($member['photo']) }}" alt="{{ $member['name'] }}" loading="lazy" class="w-full rounded-2xl object-cover" style="aspect-ratio:4/5">
+                    @else
+                        <div class="flex w-full items-center justify-center rounded-2xl bg-stone-200 text-4xl font-bold text-stone-500" style="aspect-ratio:4/5">{{ mb_substr($member['name'], 0, 1) }}</div>
+                    @endif
+                    <p class="mt-3 font-semibold text-stone-900">{{ $member['name'] }}</p>
+                    <p class="text-sm text-stone-500">{{ $member['role'] }}</p>
+                </li>
+            @endforeach
+        </ul>
+    </section>
+@endif
+
 {{-- ============ PERJALANAN (milestone, Admin > Milestone) ============ --}}
 @if($milestones->isNotEmpty())
     <section id="perjalanan" class="container-x pb-16 sm:pb-24" aria-labelledby="perjalanan-title">
