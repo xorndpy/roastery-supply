@@ -5,7 +5,7 @@
 @endphp
 
 <header x-data="{ open: false, cat: false, s: {{ request('search') ? 'true' : 'false' }} }" :style="open ? 'z-index:60' : ''" @keydown.escape.window="open = false; cat = false; s = false" class="sticky top-0 z-40 border-b border-stone-200 bg-white">
-    <div class="container-x flex h-14 items-center gap-3 sm:h-16 lg:h-20 lg:gap-8">
+    <div class="container-x relative flex h-14 items-center gap-3 sm:h-16 lg:h-20 lg:gap-8">
         <a href="{{ route('products.index') }}" class="shrink-0 leading-none">
             @if(!empty($site['site_logo']))
                 <img src="{{ media_url($site['site_logo']) }}" alt="{{ $site['site_name'] }}" class="h-9 w-auto sm:h-12 lg:h-16">
@@ -15,25 +15,45 @@
         </a>
 
         {{-- Menu desktop --}}
-        <nav class="hidden items-center gap-1 text-sm lg:flex" aria-label="Menu toko">
+        <nav class="hidden items-center gap-1 self-stretch text-sm lg:flex" aria-label="Menu toko">
             <a href="{{ route('home') }}" class="{{ $navLink }}">Beranda</a>
             <a href="{{ route('products.index') }}" class="{{ $navLink }} {{ request()->routeIs('products.index') ? '!bg-stone-100 font-medium !text-stone-900' : '' }}">Produk</a>
 
-            <div class="relative" @mouseenter="cat = true" @mouseleave="cat = false">
+            <div class="flex items-center self-stretch" x-data="{ aktif: 0 }" @mouseenter="cat = true" @mouseleave="cat = false" @keydown.escape="cat = false">
                 <button type="button" @click="cat = !cat" :aria-expanded="cat" class="{{ $navLink }} inline-flex items-center gap-1.5">
                     Kategori
                     <svg class="h-3.5 w-3.5 transition" :class="cat && 'rotate-180'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
                 </button>
-                <div x-show="cat" x-cloak x-transition.opacity class="absolute left-0 top-full w-[640px] pt-2">
-                    <div class="grid grid-cols-3 gap-x-6 gap-y-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-xl shadow-stone-900/10">
-                        @foreach($navCats as $c)
-                            <div>
-                                <a href="{{ route('products.index', ['category' => $c->slug]) }}" class="text-sm font-semibold text-stone-900 hover:text-copper-600">{{ $c->name }}</a>
-                                @foreach($c->children->take(5) as $ch)
-                                    <a href="{{ route('products.index', ['category' => $ch->slug]) }}" class="mt-1.5 block text-[13px] text-stone-500 hover:text-copper-600">{{ $ch->name }}</a>
-                                @endforeach
-                            </div>
-                        @endforeach
+                {{-- Mega menu: kategori di kiri, isinya di kanan --}}
+                <div x-show="cat" x-cloak x-transition.opacity class="absolute inset-x-4 top-full z-50">
+                    <div class="flex h-[420px] overflow-hidden rounded-b-xl border border-stone-200 bg-white shadow-2xl shadow-stone-900/20">
+                        <ul class="w-60 shrink-0 space-y-1 overflow-y-auto border-r border-stone-200 p-4">
+                            @foreach($navCats as $i => $c)
+                                <li>
+                                    <a href="{{ route('products.index', ['category' => $c->slug]) }}" @mouseenter="aktif = {{ $i }}" @focus="aktif = {{ $i }}"
+                                       class="block rounded-lg px-4 py-3 text-[15px] font-semibold"
+                                       :class="aktif === {{ $i }} ? 'bg-copper-50 text-copper-700' : 'text-stone-700'">{{ $c->name }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                        <div class="flex-1 overflow-y-auto p-5">
+                            @foreach($navCats as $i => $c)
+                                <ul x-show="aktif === {{ $i }}" class="grid grid-cols-3 gap-3 xl:grid-cols-4">
+                                    @foreach($c->children->isNotEmpty() ? $c->children : collect([$c]) as $item)
+                                        <li>
+                                            <a href="{{ route('products.index', ['category' => $item->slug]) }}" class="flex h-[72px] items-center gap-3 rounded-lg border border-stone-200 px-3 hover:border-copper-500">
+                                                @if($item->image)
+                                                    <img src="{{ media_url($item->image) }}" alt="" loading="lazy" class="h-12 w-12 shrink-0 object-contain">
+                                                @else
+                                                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-stone-100 font-bold text-stone-500">{{ mb_substr($item->name, 0, 1) }}</span>
+                                                @endif
+                                                <span class="text-[13px] font-medium text-stone-800">{{ $c->children->isNotEmpty() ? $item->name : 'Semua ' . $item->name }}</span>
+                                            </a>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @endforeach
+                        </div>
                     </div>
                 </div>
             </div>

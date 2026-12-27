@@ -164,32 +164,6 @@
                 @endif
             </div>
 
-            <nav aria-label="Kategori">
-                <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500">Kategori</h3>
-                <ul class="space-y-0.5 text-sm">
-                    <li><a href="{{ route('products.index', request()->except('page', 'category')) }}" @if(!request('category')) aria-current="page" @endif
-                           class="flex items-center justify-between rounded-md px-2 py-1.5 {{ !request('category') ? 'bg-copper-50 font-semibold text-copper-700' : 'text-stone-700 hover:bg-stone-50' }}">Semua kategori</a></li>
-                    @foreach($categories as $cat)
-                        @php $catActive = request('category') === $cat->slug; $childActive = $cat->children->contains('slug', request('category')); @endphp
-                        <li>
-                            <a href="{{ route('products.index', array_merge(request()->except('page'), ['category' => $cat->slug])) }}" @if($catActive) aria-current="page" @endif
-                               class="flex items-center justify-between rounded-md px-2 py-1.5 {{ $catActive ? 'bg-copper-50 font-semibold text-copper-700' : ($childActive ? 'font-semibold text-stone-900' : 'text-stone-700 hover:bg-stone-50') }}">
-                                <span>{{ $cat->name }}</span><span class="text-xs font-normal text-stone-400">{{ $catCount($cat) }}</span>
-                            </a>
-                            @if(($catActive || $childActive) && $cat->children->isNotEmpty())
-                                <ul class="ml-3 mt-0.5 space-y-0.5 border-l border-stone-200 pl-2">
-                                    @foreach($cat->children as $child)
-                                        @php $ch = request('category') === $child->slug; @endphp
-                                        <li><a href="{{ route('products.index', array_merge(request()->except('page'), ['category' => $child->slug])) }}" @if($ch) aria-current="page" @endif
-                                               class="flex items-center justify-between rounded-md px-2 py-1 {{ $ch ? 'font-semibold text-copper-700' : 'text-stone-600 hover:text-stone-900' }}"><span>{{ $child->name }}</span><span class="text-xs text-stone-400">{{ $child->products_count }}</span></a></li>
-                                    @endforeach
-                                </ul>
-                            @endif
-                        </li>
-                    @endforeach
-                </ul>
-            </nav>
-
             @if($brands->isNotEmpty())
                 <fieldset>
                     <legend class="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500">Merek</legend>

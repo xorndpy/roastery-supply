@@ -457,3 +457,9 @@ require __DIR__.'/auth.php';
 
 // Webhook Midtrans (POST /webhooks/midtrans) didaftarkan di bootstrap/app.php, di luar grup 'web',
 // supaya tidak kena CSRF/sesi. Jangan didaftarkan lagi di sini (nama route ganda + kena CSRF).
+
+// API baca saja untuk aplikasi mobile (Flutter)
+Route::prefix('api/v1')->middleware('throttle:60,1')->controller(\App\Http\Controllers\Web\ApiController::class)->group(function () {
+    Route::get('/home', 'home');
+    Route::get('/products', 'products');
+});
