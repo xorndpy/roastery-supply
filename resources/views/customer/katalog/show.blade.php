@@ -223,13 +223,14 @@
         $text = trim((string) $product->description);
         $rows = collect($product->specs ?: [])->map(fn ($r) => [$r['key'] ?? '', $r['value'] ?? ''])->all();
         // Spesifikasi yang terlanjur ditulis di deskripsi ("Nama : Nilai") dipisah jadi tabel.
-        if (!$rows && $text !== '') {
+        if ($text !== '') {
+            $hasSpecs = !empty($rows); // spesifikasi dari Admin diutamakan
             $lines = preg_split('/\R/', $text);
             $isHead = fn ($l) => (bool) preg_match('/^[A-Z][A-Z &\/]{2,39}$/', trim($l));
             foreach ($lines as $n => $line) {
                 if (!$isHead($line)) continue;
                 $text = trim(implode("\n", array_slice($lines, 0, $n)));
-                foreach (array_slice($lines, $n) as $l) {
+                foreach ($hasSpecs ? [] : array_slice($lines, $n) as $l) {
                     $l = trim($l);
                     if ($l === '') continue;
                     $rows[] = $isHead($l) ? [$l, null] : array_pad(array_map('trim', explode(':', $l, 2)), 2, '');
