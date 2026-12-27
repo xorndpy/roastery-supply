@@ -113,7 +113,10 @@
                     @endif
                 </ol>
             </nav>
-            <h1 class="heading mt-2 text-xl sm:text-2xl">{{ $current ? $current->name : (request('search') ? 'Hasil untuk “' . request('search') . '”' : 'Katalog Produk') }}</h1>
+            @if($current && ($current->banner ?: $parentCat?->banner))
+                <img src="{{ media_url($current->banner ?: $parentCat->banner) }}" alt="{{ $current->name }}" class="mt-3 aspect-[2/1] w-full rounded-xl object-cover sm:aspect-[3/1]">
+            @endif
+            <h1 class="heading mt-3 text-xl sm:text-2xl">{{ $current ? $current->name : (request('search') ? 'Hasil untuk “' . request('search') . '”' : 'Katalog Produk') }}</h1>
             @if($current && $current->description)
                 <p class="mt-1 max-w-2xl text-sm text-stone-600">{{ \Illuminate\Support\Str::limit(strip_tags((string) $current->description), 160) }}</p>
             @elseif(!$current && !request('search'))
@@ -121,7 +124,6 @@
             @endif
         </div>
     </div>
-    <div class="hidden lg:block"><x-category-strip :cards="$categoryCards" /></div>
 @endif
 
 {{-- SEMUA PRODUK --}}
@@ -154,7 +156,8 @@
             ['Rp 25 jt – 100 jt', 25000000, 100000000], ['Di atas Rp 100 jt', 100000000, null],
         ];
     @endphp
-    <div x-data="filterDrawer" @keydown.escape.window="filters && close()" class="lg:grid lg:grid-cols-[250px_minmax(0,1fr)] lg:items-start lg:gap-7">
+    <div x-data="filterDrawer" @keydown.escape.window="filters && close()" class="{{ $landing ? 'lg:grid lg:grid-cols-[250px_minmax(0,1fr)] lg:items-start lg:gap-7' : '' }}">
+    @if($landing)
     <aside class="hidden lg:block" aria-label="Filter produk">
         <div class="sticky top-24 space-y-5 rounded-xl border border-stone-200 bg-white p-4">
             <div class="flex items-center justify-between">
@@ -204,6 +207,7 @@
             <button type="submit" form="filter-form" class="btn btn-primary btn-sm w-full">Terapkan</button>
         </div>
     </aside>
+    @endif
 
     <div class="min-w-0">
     <div>
@@ -212,7 +216,7 @@
         <form id="filter-form" method="GET" action="{{ route('products.index') }}#semua" class="rounded-2xl border border-stone-200 bg-white">
             @if(request('category'))<input type="hidden" name="category" value="{{ request('category') }}">@endif
 
-            <nav aria-label="Kategori" class="px-3 pt-3 sm:px-4 sm:pt-4 lg:hidden">
+            <nav aria-label="Kategori" class="px-3 pt-3 sm:px-4 sm:pt-4 {{ $landing ? 'lg:hidden' : '' }}">
                 <div class="-mx-3 flex gap-2 overflow-x-auto px-3 pb-3 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-4 [&::-webkit-scrollbar]:hidden">
                     <a href="{{ $allUrl }}" @if($allActive) aria-current="page" @endif
                        class="inline-flex h-9 shrink-0 items-center rounded-full border px-3.5 text-[13px] transition {{ $allActive ? 'border-brand bg-brand text-white' : 'border-stone-300 text-stone-700 hover:border-stone-500' }}">{{ $allLabel }}</a>
@@ -240,7 +244,7 @@
                         <option value="price_desc" @selected(request('sort') == 'price_desc')>Harga Tertinggi</option>
                         <option value="name_asc" @selected(request('sort') == 'name_asc')>Nama A–Z</option>
                     </select>
-                    <button type="button" x-ref="trigger" @click="open()" aria-haspopup="dialog" :aria-expanded="filters.toString()" class="btn btn-outline shrink-0 gap-2 lg:hidden">
+                    <button type="button" x-ref="trigger" @click="open()" aria-haspopup="dialog" :aria-expanded="filters.toString()" class="btn btn-outline shrink-0 gap-2 {{ $landing ? 'lg:hidden' : '' }}">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
                         Filter
                         @if($activeCount)
@@ -273,7 +277,7 @@
             <div class="flex-1 space-y-6 overflow-y-auto px-5 py-5">
                 <div>
                     <label for="f-brand" class="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-stone-600">Merek</label>
-                    <select id="f-brand" name="brand" form="filter-form" :disabled="lg" class="field">
+                    <select id="f-brand" name="brand" form="filter-form" :disabled="lg && {{ $landing ? 'true' : 'false' }}" class="field">
                         <option value="">Semua Merek</option>
                         @foreach($brands as $brand)
                             <option value="{{ $brand->slug }}" @selected(request('brand') == $brand->slug)>{{ $brand->name }}</option>
@@ -284,14 +288,14 @@
                 <fieldset>
                     <legend class="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-stone-600">Harga (Rp)</legend>
                     <div class="flex items-center gap-2">
-                        <input type="number" name="min_price" form="filter-form" :disabled="lg" min="0" inputmode="numeric" value="{{ request('min_price') }}" placeholder="Min" class="field" aria-label="Harga minimum">
+                        <input type="number" name="min_price" form="filter-form" :disabled="lg && {{ $landing ? 'true' : 'false' }}" min="0" inputmode="numeric" value="{{ request('min_price') }}" placeholder="Min" class="field" aria-label="Harga minimum">
                         <span class="text-stone-500" aria-hidden="true">–</span>
-                        <input type="number" name="max_price" form="filter-form" :disabled="lg" min="0" inputmode="numeric" value="{{ request('max_price') }}" placeholder="Maks" class="field" aria-label="Harga maksimum">
+                        <input type="number" name="max_price" form="filter-form" :disabled="lg && {{ $landing ? 'true' : 'false' }}" min="0" inputmode="numeric" value="{{ request('max_price') }}" placeholder="Maks" class="field" aria-label="Harga maksimum">
                     </div>
                 </fieldset>
 
                 <label class="flex min-h-11 cursor-pointer items-center gap-3 text-[15px] text-stone-800">
-                    <input type="checkbox" name="in_stock" form="filter-form" :disabled="lg" value="1" @checked(request()->boolean('in_stock')) class="h-5 w-5 rounded border-stone-300 text-copper-600 focus:ring-copper-500">
+                    <input type="checkbox" name="in_stock" form="filter-form" :disabled="lg && {{ $landing ? 'true' : 'false' }}" value="1" @checked(request()->boolean('in_stock')) class="h-5 w-5 rounded border-stone-300 text-copper-600 focus:ring-copper-500">
                     Hanya yang stoknya tersedia
                 </label>
             </div>
@@ -327,7 +331,7 @@
         @endif
 
         @if($products->count())
-            <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-3 lg:gap-4 xl:grid-cols-4">
+            <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:gap-4 {{ $landing ? 'lg:grid-cols-3 xl:grid-cols-4' : 'lg:grid-cols-4 xl:grid-cols-5' }}">
                 @foreach($products as $product)
                     <x-product-card :product="$product" />
                 @endforeach
