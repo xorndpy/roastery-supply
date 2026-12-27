@@ -113,6 +113,10 @@ return [
             'home_intro_body'  => ['label' => 'Beranda: Teks Perkenalan', 'type' => 'textarea', 'rows' => 4, 'max' => 600, 'default' => 'Kami menyediakan espresso machine, grinder, dan perlengkapan barista dari distributor resmi, lengkap dengan konsultasi, instalasi, dan layanan purna jual bagi kedai kopi serta roastery di Indonesia.'],
         ],
         'Header Halaman' => [
+            'header_bg_umum' => ['label' => 'Header Umum (semua halaman lain)', 'type' => 'image', 'ratio' => '16/6',
+                'help' => 'Dipakai halaman yang tidak punya foto sendiri: keranjang, checkout, pesanan, servis, alamat, dan halaman hukum. 1920 x 640 px, maks 2 MB.'],
+            'header_bg_bandingkan' => ['label' => 'Header Bandingkan', 'type' => 'image', 'ratio' => '16/6',
+                'help' => '1920 x 640 px. Kosong = pakai Header Umum.'],
             'header_bg_katalog' => ['label' => 'Header Kategori Produk', 'type' => 'image', 'ratio' => '3/1',
                 'help' => 'Cadangan banner halaman kategori yang belum punya foto sendiri. Rasio 3:1 (mis. 1920 x 640 px, JPG/WEBP, maks 2 MB). Beranda produk tidak memakai foto ini: ia memakai slider dari menu Banner & Promo.'],
             'header_bg_kontak'  => ['label' => 'Header Kontak', 'type' => 'image', 'ratio' => '16/6',

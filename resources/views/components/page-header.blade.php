@@ -1,9 +1,9 @@
 @props(['title', 'subtitle' => null, 'eyebrow' => null, 'crumbs' => [], 'bg' => null, 'page' => null, 'plain' => false])
 @php
     // Gambar, urutan: parameter bg -> foto khusus halaman "header_bg_{page}" (Admin > Pengaturan > Header Halaman).
-    // Tiap halaman punya foto sendiri; tanpa foto, header tampil polos. plain=true untuk halaman transaksi
-    // (keranjang, checkout, pesanan): tanpa foto agar fokus pada tugas dan tidak memakan ruang layar.
-    $img = $plain ? null : ($bg ?: ($page ? ($site['header_bg_' . $page] ?? null) : null));
+    // Tiap halaman punya foto sendiri; tanpa itu dipakai header_bg_umum, lalu polos.
+    // plain=true (keranjang, checkout, pesanan) membuat header tetap pendek.
+    $img = $bg ?: ($page ? ($site['header_bg_' . $page] ?? null) : null) ?: ($site['header_bg_umum'] ?? null);
 @endphp
 
 <div class="relative overflow-hidden border-b {{ $img ? 'border-transparent bg-[#24150e]' : 'border-stone-200 bg-stone-100' }}">
@@ -15,7 +15,7 @@
         <div class="pointer-events-none absolute -bottom-32 left-1/3 h-64 w-64 rounded-full bg-copper-100/70 blur-3xl"></div>
     @endif
 
-    <div class="container-x relative {{ $img ? 'py-20 sm:py-28 lg:py-36' : 'py-10 sm:py-12' }} {{ $img ? 'text-white' : 'text-stone-900' }}">
+    <div class="container-x relative {{ $img && !$plain ? 'py-20 sm:py-28 lg:py-36' : 'py-10 sm:py-12' }} {{ $img ? 'text-white' : 'text-stone-900' }}">
         @if(count($crumbs))
             <nav class="mb-3 text-[13px] {{ $img ? 'text-white/70' : 'text-stone-500' }}" aria-label="Breadcrumb">
                 @foreach($crumbs as $i => $crumb)

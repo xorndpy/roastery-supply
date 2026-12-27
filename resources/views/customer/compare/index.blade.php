@@ -3,7 +3,7 @@
 @section('title', 'Bandingkan Produk')
 
 @section('content')
-<x-page-header plain title="Bandingkan produk" :crumbs="[['Beranda', route('home')], ['Katalog', route('products.index')], ['Bandingkan']]" />
+<x-page-header plain page="bandingkan" title="Bandingkan produk" :crumbs="[['Beranda', route('home')], ['Katalog', route('products.index')], ['Bandingkan']]" />
 
 @php
     $rp = fn ($n) => 'Rp ' . number_format($n, 0, ',', '.');
