@@ -1,6 +1,7 @@
 @extends('layouts.shop')
 @section('title', 'Wishlist')
 @section('content')
+<x-cart-tabs />
 <div class="container-x py-8">
     <h1 class="heading mb-4 text-xl sm:text-2xl">Wishlist</h1>
     @if($products->isEmpty())

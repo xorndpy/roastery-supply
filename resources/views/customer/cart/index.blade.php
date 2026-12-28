@@ -8,6 +8,7 @@
     $sameHost = parse_url($prev, PHP_URL_HOST) === request()->getHost();
     $backUrl = ($sameHost && !preg_match('#/(keranjang|cart|checkout)#', $prev)) ? $prev : route('products.index');
 @endphp
+<x-cart-tabs />
 <x-page-header plain title="Keranjang" :crumbs="[['Beranda', route('home')], ['Keranjang']]" />
 
 <div class="container-x py-6 sm:py-10 pb-28 lg:pb-10">

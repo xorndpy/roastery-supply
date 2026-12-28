@@ -4,7 +4,8 @@
     $navLink = 'rounded-full px-3.5 py-2 text-stone-600 transition hover:bg-stone-100 hover:text-stone-900';
 @endphp
 
-<header x-data="{ open: false, cat: false, s: {{ request('search') ? 'true' : 'false' }} }" :style="open ? 'z-index:60' : ''" @keydown.escape.window="open = false; cat = false; s = false" class="sticky top-0 z-40 border-b border-stone-200 bg-white">
+@php $hasNav = !request()->routeIs('products.show', 'customer.cart.*', '*checkout*'); @endphp
+<header @buka-cari.window="s = true; window.scrollTo(0, 0); $nextTick(() => document.getElementById('shop-search-m')?.focus())" x-data="{ open: false, cat: false, s: {{ request('search') ? 'true' : 'false' }} }" :style="open ? 'z-index:60' : ''" @keydown.escape.window="open = false; cat = false; s = false" class="sticky top-0 z-40 border-b border-stone-200 bg-white">
     <div class="container-x relative flex h-14 items-center gap-3 sm:h-16 lg:h-20 lg:gap-8">
         <a href="{{ route('products.index') }}" class="shrink-0 leading-none">
             @if(!empty($site['site_logo']))
@@ -80,14 +81,14 @@
         <div class="ml-auto flex items-center gap-1 md:ml-0 lg:gap-4">
             {{-- Tombol cari (HP): pencarian tidak lagi memakan satu baris permanen di header --}}
             <button type="button" @click="s = !s; if (s) $nextTick(() => document.getElementById('shop-search-m')?.focus())" :aria-expanded="s.toString()" aria-controls="shop-search-m-wrap"
-                    class="flex h-11 w-11 items-center justify-center rounded-full text-stone-800 hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500 md:hidden" aria-label="Cari produk">
+                    class="{{ $hasNav ? '!hidden' : '' }} flex h-11 w-11 items-center justify-center rounded-full text-stone-800 hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500 md:hidden" aria-label="Cari produk">
                 <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
             </button>
 
             <a href="{{ route('wishlist.index') }}" aria-label="Wishlist" class="hidden h-11 w-11 items-center justify-center rounded-full text-stone-800 hover:text-copper-700 lg:flex">
                 <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 20S4 15 4 9a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z"/></svg>
             </a>
-            <a href="{{ route('customer.cart.index') }}" class="relative flex h-11 w-11 items-center justify-center rounded-full text-stone-800 hover:text-copper-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500 lg:h-auto lg:w-auto" aria-label="Keranjang belanja{{ $cartCount > 0 ? ', ' . $cartCount . ' item' : '' }}">
+            <a href="{{ route('customer.cart.index') }}" class="{{ $hasNav ? 'max-lg:!hidden' : '' }} relative flex h-11 w-11 items-center justify-center rounded-full text-stone-800 hover:text-copper-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500 lg:h-auto lg:w-auto" aria-label="Keranjang belanja{{ $cartCount > 0 ? ', ' . $cartCount . ' item' : '' }}">
                 <svg class="h-[24px] w-[24px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20 8H6.2"/><circle cx="9.5" cy="19.5" r="1.2"/><circle cx="17" cy="19.5" r="1.2"/>
                 </svg>
@@ -125,7 +126,23 @@
             </div>
 
             {{-- Tombol menu mobile --}}
-            <button @click="open = true" class="ml-1 flex h-11 w-11 items-center justify-center rounded-xl text-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500 lg:hidden" aria-label="Buka menu" :aria-expanded="open">
+            <div x-data="{ akun: false }" class="relative lg:hidden">
+                <button type="button" @click="akun = !akun" class="flex h-11 w-11 items-center justify-center rounded-full text-stone-800" aria-label="Akun">
+                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg>
+                </button>
+                <div x-show="akun" x-cloak @click.outside="akun = false" class="absolute right-0 z-50 mt-2 w-48 rounded-lg border border-stone-200 bg-white py-1 text-sm shadow-lg">
+                    @auth
+                        <a href="{{ route('profile.edit') }}" class="block px-4 py-3">Profil</a>
+                        <a href="{{ route('customer.orders.index') }}" class="block px-4 py-3">Pesanan Saya</a>
+                        <form method="POST" action="{{ route('logout') }}">@csrf<button class="w-full px-4 py-3 text-left text-red-600">Keluar</button></form>
+                    @else
+                        <a href="{{ route('login') }}" class="block px-4 py-3">Masuk</a>
+                        <a href="{{ route('register') }}" class="block px-4 py-3">Daftar</a>
+                    @endauth
+                    <a href="{{ route('faq') }}" class="block border-t border-stone-100 px-4 py-3">Bantuan</a>
+                </div>
+            </div>
+            <button @click="open = true" class="!hidden ml-1 flex h-11 w-11 items-center justify-center rounded-xl text-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500 lg:hidden" aria-label="Buka menu" :aria-expanded="open">
                 <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             </button>
         </div>
