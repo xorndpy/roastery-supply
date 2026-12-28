@@ -5,6 +5,10 @@
 @endphp
 
 @php $hasNav = !request()->routeIs('products.show', 'customer.cart.*', '*checkout*'); @endphp
+<style>
+    .sembunyi { display: none !important; }
+    @media (max-width: 1023px) { .sembunyi-hp { display: none !important; } }
+</style>
 <header @buka-cari.window="s = true; window.scrollTo(0, 0); $nextTick(() => document.getElementById('shop-search-m')?.focus())" x-data="{ open: false, cat: false, s: {{ request('search') ? 'true' : 'false' }} }" :style="open ? 'z-index:60' : ''" @keydown.escape.window="open = false; cat = false; s = false" class="sticky top-0 z-40 border-b border-stone-200 bg-white">
     <div class="container-x relative flex h-14 items-center gap-3 sm:h-16 lg:h-20 lg:gap-8">
         <a href="{{ route('products.index') }}" class="shrink-0 leading-none">
@@ -81,14 +85,14 @@
         <div class="ml-auto flex items-center gap-1 md:ml-0 lg:gap-4">
             {{-- Tombol cari (HP): pencarian tidak lagi memakan satu baris permanen di header --}}
             <button type="button" @click="s = !s; if (s) $nextTick(() => document.getElementById('shop-search-m')?.focus())" :aria-expanded="s.toString()" aria-controls="shop-search-m-wrap"
-                    class="{{ $hasNav ? '!hidden' : '' }} flex h-11 w-11 items-center justify-center rounded-full text-stone-800 hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500 md:hidden" aria-label="Cari produk">
+                    class="{{ $hasNav ? 'sembunyi' : '' }} flex h-11 w-11 items-center justify-center rounded-full text-stone-800 hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500 md:hidden" aria-label="Cari produk">
                 <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
             </button>
 
             <a href="{{ route('wishlist.index') }}" aria-label="Wishlist" class="hidden h-11 w-11 items-center justify-center rounded-full text-stone-800 hover:text-copper-700 lg:flex">
                 <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 20S4 15 4 9a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z"/></svg>
             </a>
-            <a href="{{ route('customer.cart.index') }}" class="{{ $hasNav ? 'max-lg:!hidden' : '' }} relative flex h-11 w-11 items-center justify-center rounded-full text-stone-800 hover:text-copper-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500 lg:h-auto lg:w-auto" aria-label="Keranjang belanja{{ $cartCount > 0 ? ', ' . $cartCount . ' item' : '' }}">
+            <a href="{{ route('customer.cart.index') }}" class="{{ $hasNav ? 'sembunyi-hp' : '' }} relative flex h-11 w-11 items-center justify-center rounded-full text-stone-800 hover:text-copper-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500 lg:h-auto lg:w-auto" aria-label="Keranjang belanja{{ $cartCount > 0 ? ', ' . $cartCount . ' item' : '' }}">
                 <svg class="h-[24px] w-[24px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20 8H6.2"/><circle cx="9.5" cy="19.5" r="1.2"/><circle cx="17" cy="19.5" r="1.2"/>
                 </svg>
@@ -142,7 +146,7 @@
                     <a href="{{ route('faq') }}" class="block border-t border-stone-100 px-4 py-3">Bantuan</a>
                 </div>
             </div>
-            <button @click="open = true" class="!hidden ml-1 flex h-11 w-11 items-center justify-center rounded-xl text-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500 lg:hidden" aria-label="Buka menu" :aria-expanded="open">
+            <button @click="open = true" class="sembunyi ml-1 flex h-11 w-11 items-center justify-center rounded-xl text-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-copper-500 lg:hidden" aria-label="Buka menu" :aria-expanded="open">
                 <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             </button>
         </div>
