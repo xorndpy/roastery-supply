@@ -3,6 +3,11 @@
 @section('title', 'Bandingkan Produk')
 
 @section('content')
+<style>
+    .compare-wrap { max-height: 75vh; }
+    .compare-wrap thead th { position: sticky; top: 0; z-index: 15; background: #fff; box-shadow: 0 1px 0 #e7e5e4; }
+    .compare-wrap thead th:first-child { left: 0; z-index: 20; }
+</style>
 <x-page-header plain page="bandingkan" title="Bandingkan produk" :crumbs="[['Beranda', route('home')], ['Katalog', route('products.index')], ['Bandingkan']]" />
 
 @php
@@ -20,7 +25,9 @@
     </div>
 @else
     <p class="mb-3 text-sm text-stone-500">{{ $products->count() }} produk dipilih. Baris yang nilainya berbeda diberi latar abu.</p>
-    <div class="overflow-x-auto rounded-xl border border-stone-200 bg-white">
+    @php $extra = collect(array_keys(collect($specLabels)->all()))->filter(fn ($k) => $products->filter(fn ($p) => !in_array($specValues[$k][$p->id] ?? '-', ['-', ''], true))->count() < 2)->count(); @endphp
+    <div x-data="{ semua: false }">
+    <div class="compare-wrap overflow-auto rounded-xl border border-stone-200 bg-white">
         <table class="w-full border-collapse text-[13px] sm:text-sm">
             <thead>
                 <tr>
@@ -46,7 +53,8 @@
                         'Merek' => fn ($p) => $p->brand->name ?? '-',
                         'Kategori' => fn ($p) => $p->category->name ?? '-',
                         'Stok' => fn ($p) => $p->stock <= 0 ? 'Habis' : 'Tersedia',
-                        'Garansi' => fn ($p) => $p->warranty_months ? $p->warranty_months . ' bulan' : '-',
+                        // Kosong = ikut garansi bawaan toko, 0 = tanpa garansi.
+                        'Garansi' => fn ($p) => ($m = (int) ($p->warranty_months ?? \App\Models\Setting::get('warranty_default_months') ?? 12)) ? $m . ' bulan' : 'Tanpa garansi',
                         'Berat' => fn ($p) => $weight($p->weight),
                     ];
                 @endphp
@@ -58,8 +66,11 @@
                     </tr>
                 @endforeach
                 @foreach($specLabels as $k => $label)
-                    @php $vals = $products->map(fn ($p) => $specValues[$k][$p->id] ?? '-')->all(); @endphp
-                    <tr class="{{ $differs($vals) ? 'bg-stone-50' : '' }}">
+                    @php
+                        $vals = $products->map(fn ($p) => $specValues[$k][$p->id] ?? '-')->all();
+                        $satu = count(array_filter($vals, fn ($v) => !in_array($v, ['-', ''], true))) < 2;
+                    @endphp
+                    <tr class="{{ $differs($vals) ? 'bg-stone-50' : '' }}" @if($satu) x-show="semua" x-cloak @endif>
                         <td class="sticky left-0 z-10 border-t border-stone-100 p-3 font-medium {{ $differs($vals) ? 'bg-stone-50' : 'bg-white' }}">{{ $label }}</td>
                         @foreach($vals as $v)<td class="border-l border-t border-stone-100 p-3 text-center">{{ $v }}</td>@endforeach
                     </tr>
@@ -113,6 +124,10 @@
                 </tr>
             </tbody>
         </table>
+    </div>
+    @if($extra)
+        <button type="button" @click="semua = !semua" class="btn btn-outline mt-3 w-full" x-text="semua ? 'Sembunyikan spesifikasi lain' : 'Tampilkan semua spesifikasi ({{ $extra }} baris lagi)'">Tampilkan semua spesifikasi</button>
+    @endif
     </div>
     <p class="mt-3 text-xs text-stone-500">Spesifikasi diisi oleh admin di data produk. Tanda "-" berarti belum ada datanya.</p>
 @endif

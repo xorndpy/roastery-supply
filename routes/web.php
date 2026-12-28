@@ -458,8 +458,14 @@ require __DIR__.'/auth.php';
 // Webhook Midtrans (POST /webhooks/midtrans) didaftarkan di bootstrap/app.php, di luar grup 'web',
 // supaya tidak kena CSRF/sesi. Jangan didaftarkan lagi di sini (nama route ganda + kena CSRF).
 
-// API baca saja untuk aplikasi mobile (Flutter)
-Route::prefix('api/v1')->middleware('throttle:60,1')->controller(\App\Http\Controllers\Web\ApiController::class)->group(function () {
-    Route::get('/home', 'home');
-    Route::get('/products', 'products');
-});
+// API aplikasi mobile (Flutter)
+Route::prefix('api/v1')->controller(\App\Http\Controllers\Web\ApiController::class)
+    ->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class)->group(function () {
+        Route::post('/login', 'login')->middleware('throttle:5,1');
+        Route::post('/register', 'register')->middleware('throttle:3,1');
+        Route::get('/home', 'home')->middleware('throttle:60,1');
+        Route::get('/products', 'products')->middleware('throttle:60,1');
+        Route::get('/orders', 'orders')->middleware('throttle:30,1');
+        Route::post('/checkout', 'checkoutLink')->middleware('throttle:60,1');
+    });
+Route::get('/app-checkout', [\App\Http\Controllers\Web\ApiController::class, 'checkout'])->name('app.checkout')->middleware('throttle:60,1');
