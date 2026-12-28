@@ -18,14 +18,14 @@
 <body class="shop-ui shop-site min-h-screen bg-stone-50 font-sans text-stone-900 antialiased">
     <x-info-bar />
     <x-shop-navbar />
-    <x-ticker />
+    @unless(request()->routeIs('wishlist.*', 'customer.cart.*'))<x-ticker />@endunless
 
     <main>
         @yield('content')
     </main>
 
     <x-footer :toko="true" />
-    @unless(request()->routeIs('products.show', 'customer.cart.*', '*checkout*'))<x-bottom-nav />@endunless
+    @unless(str_contains((string) request()->userAgent(), 'KofflineApp') || request()->routeIs('products.show', 'customer.cart.*', '*checkout*'))<x-bottom-nav />@endunless
     <x-chat-widget />
     <x-cart-toast />
     <x-compare-bar />

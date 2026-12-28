@@ -3,7 +3,7 @@
 @section('content')
 <x-cart-tabs />
 <div class="container-x py-8">
-    <h1 class="heading mb-4 text-xl sm:text-2xl">Wishlist</h1>
+    <h1 class="heading mb-4 hidden text-xl sm:text-2xl lg:block">Wishlist</h1>
     @if($products->isEmpty())
         <p class="text-sm text-stone-600">Belum ada produk. <a href="{{ route('products.index') }}" class="font-semibold text-copper-700 hover:underline">Lihat katalog</a></p>
     @else
