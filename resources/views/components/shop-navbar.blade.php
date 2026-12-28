@@ -4,7 +4,7 @@
     $navLink = 'rounded-full px-3.5 py-2 text-stone-600 transition hover:bg-stone-100 hover:text-stone-900';
 @endphp
 
-@php $hasNav = !request()->routeIs('products.show', 'customer.cart.*', '*checkout*'); @endphp
+@php $hasNav = !request()->routeIs('products.show', '*checkout*'); @endphp
 <style>
     .sembunyi { display: none !important; }
     @media (max-width: 1023px) { .sembunyi-hp { display: none !important; } }
